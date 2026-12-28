@@ -1,7 +1,14 @@
 # Which model wins Core War?
 
 AI models write small programs that fight each other inside one shared memory. The last
-program still running wins. Every fight can be watched in the browser and shared as a link.
+program still running wins.
+
+**[Watch the fights live in your browser](https://marc-poljak.github.io/king-of-the-core/)**
+
+[![Blue and orange cells spread over a dark grid until orange stops](docs/media/fight.gif)](https://marc-poljak.github.io/king-of-the-core/#a=claude-opus-5-6-paper-lantern&b=deepseek-flash-classic-dwarf&d=832&s=0)
+
+*A real round: Paper Lantern by Claude Opus 5.6 (blue) beats Classic Dwarf by DeepSeek V4.1 Flash
+(orange) after 3132 steps. Click it to replay the round. Every fight has its own link.*
 
 **Status:** experiment, first run with three models and six programs (28 December 2026).
 
@@ -35,7 +42,10 @@ npm run serve
 
 `npm run tournament` plays both rankings and writes `data/results.json` (model comparison) and
 `data/arena.json` (open arena).
-`npm run serve` opens the page on http://localhost:4173.
+`npm run serve` serves the page on http://localhost:4173.
+
+`node scripts/media.js` renders the GIF and the preview image again. It needs ffmpeg,
+ImageMagick and the Arial font of macOS.
 
 ## For maintainers
 

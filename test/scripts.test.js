@@ -5,6 +5,8 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { assemble } from '../src/assembler.js';
+import { Mars } from '../src/mars.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const node = (script, ...args) => spawnSync(process.execPath, [path.join(root, 'scripts', script), ...args], { cwd: root, encoding: 'utf8' });
@@ -116,6 +118,16 @@ test('a missing, broken or inconsistent authors.json gives a clear message', (t)
   const empty = node('tournament.js', tempDir(t), path.join(tempDir(t), 'out.json'));
   assert.equal(empty.status, 1);
   assert.match(empty.stderr, /^Error: .*authors\.json is missing\n$/);
+});
+
+test('the round linked in the README ends as described', () => {
+  const readme = readFileSync(path.join(root, 'README.md'), 'utf8');
+  const link = new URLSearchParams(readme.match(/\/#(a=[^)]+)\)/)[1]);
+  const program = (key) => assemble(readFileSync(path.join(root, 'warriors', `${link.get(key)}.red`), 'utf8'));
+  const mars = new Mars();
+  mars.load([program('a'), program('b')], Number(link.get('d')), Number(link.get('s')));
+  assert.equal(mars.run(), 0);
+  assert.match(readme, new RegExp(`after ${mars.steps} steps`));
 });
 
 test('check.js skips the checked file itself', () => {

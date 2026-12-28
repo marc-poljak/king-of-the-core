@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
+  "engines": { "node": ">=22" },
   "description": "Which model wins Core War? Deterministic Core War with replays in the browser.",
   "type": "module",
   "scripts": {

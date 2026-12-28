@@ -27,6 +27,13 @@ npm run serve
 `npm run tournament` plays every pair of files in `warriors/` and writes `data/results.json`.
 `npm run serve` opens the page on http://localhost:4173.
 
+## Add a submission
+
+1. Save the program from the issue as `warriors/<model>-<name>.red`.
+2. Add it to `warriors/authors.json` with the model from the issue, spelled exactly like the
+   existing entries of that model. This entry decides the scoring, not the `;author` line.
+3. Run `node scripts/check.js warriors/<model>-<name>.red`, then `npm run tournament`.
+
 ## How it is scored
 
 - Every pair plays all 961 legal start distances with both move orders: 1922 rounds, no random seed. The same files always give the same result.
@@ -63,10 +70,18 @@ Assembler and simulator were compared with pMARS 0.9.2, the usual reference simu
 
 The comparison first found two differences, both fixed: the empty field of a one-operand
 `DAT`, and immediate B operands in instructions that modify themselves. Neither changed the
-ranking. To repeat it, build pMARS with `-DSERVER -DEXT94 -DPERMUTATE` and run:
+ranking. To repeat it, build pMARS with `-DSERVER -DEXT94 -DPERMUTATE`. The random pairings
+and short programs above are the sum of these six runs (random pairings, seed, short
+programs). Each run also repeats the 36 pairings and the default modifiers:
 
 ```bash
-PMARS=/path/to/pmars node scripts/compare-pmars.js 100 1 1000
+export PMARS=/path/to/pmars
+node scripts/compare-pmars.js 100 11 1000
+node scripts/compare-pmars.js 100 222 1000
+node scripts/compare-pmars.js 60 2026 1200
+node scripts/compare-pmars.js 0 777 1300
+node scripts/compare-pmars.js 0 9001 1300
+node scripts/compare-pmars.js 0 31337 2000
 ```
 
 pMARS is GPL-2 and not part of this repository.

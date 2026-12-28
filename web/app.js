@@ -39,6 +39,7 @@ function findMatch(a, b) {
 }
 
 // Default replay: a round that shows the more frequent decided outcome.
+// With equally many wins and losses it shows a win of the first program.
 function defaultRound(a, b) {
   const match = findMatch(a, b);
   const sample = match && (match.wins >= match.losses ? match.samples.wins ?? match.samples.losses : match.samples.losses ?? match.samples.wins);
@@ -128,7 +129,8 @@ function fillTable(table, headings, rows) {
 }
 
 const share = (n, total) => `${((100 * n) / total).toFixed(1)}%`;
-const scoreCells = (row) => [row.average.toFixed(2), share(row.wins, row.rounds), share(row.ties, row.rounds), share(row.losses, row.rounds)];
+// A model without fights against other models has no score yet.
+const scoreCells = (row) => !row.rounds ? ['–', '–', '–', '–'] : [row.average.toFixed(2), share(row.wins, row.rounds), share(row.ties, row.rounds), share(row.losses, row.rounds)];
 fillTable($('models'), ['Model', 'Points', 'Win', 'Tie', 'Loss'], data.models.map((row) => [row.author, ...scoreCells(row)]));
 fillTable($('table'), ['Program', 'Model', 'Points', 'Win', 'Tie', 'Loss'], data.table.map((row) => [byId.get(row.id).name, byId.get(row.id).author, ...scoreCells(row)]));
 const order = data.table.map((row) => row.id);
@@ -157,7 +159,11 @@ $('distance').addEventListener('change', () => {
   open(state.a, state.b, { separation: Math.min(RULES.coreSize - RULES.minDistance, Math.max(RULES.minDistance, wanted)), starter: state.s });
 });
 $('starter').addEventListener('change', () => open(state.a, state.b, { separation: state.d, starter: Number($('starter').value) }));
-$('play').addEventListener('click', () => { if (mars.done) restart(); setPlaying(!playing || mars.steps === 0); });
+$('play').addEventListener('click', () => {
+  const start = !playing;
+  if (mars.done) restart();
+  setPlaying(start);
+});
 $('step').addEventListener('click', () => { setPlaying(false); advance(1); });
 $('restart').addEventListener('click', restart);
 $('share').addEventListener('click', async () => {

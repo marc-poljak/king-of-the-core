@@ -1,0 +1,92 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const node = (script, ...args) => spawnSync(process.execPath, [path.join(root, 'scripts', script), ...args], { cwd: root, encoding: 'utf8' });
+
+function tempDir(t) {
+  const dir = mkdtempSync(path.join(tmpdir(), 'kotc-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  return dir;
+}
+
+function warriors(t, authors) {
+  const dir = tempDir(t);
+  writeFileSync(path.join(dir, 'one.red'), ';name One\n;author Somebody Else\nJMP 0\n');
+  writeFileSync(path.join(dir, 'two.red'), ';name Two\n;author Another Name\nDAT 0\n');
+  writeFileSync(path.join(dir, 'authors.json'), JSON.stringify(authors));
+  return dir;
+}
+
+function tournament(dir) {
+  const output = path.join(dir, 'results.json');
+  const { status, stderr } = node('tournament.js', dir, output);
+  assert.equal(status, 0, stderr);
+  return JSON.parse(readFileSync(output, 'utf8'));
+}
+
+test('authors.json decides the scoring, not the ;author line', (t) => {
+  const same = tournament(warriors(t, { one: 'Model A', two: 'Model A' }));
+  assert.deepEqual(same.models, [{ author: 'Model A', wins: 0, ties: 0, losses: 0, rounds: 0, average: 0 }]);
+  assert.equal(same.table[0].rounds, 1922); // the program table still counts the fight
+
+  const different = tournament(warriors(t, { one: 'Model A', two: 'Model B' }));
+  assert.deepEqual(different.models.map((row) => [row.author, row.average]), [['Model A', 3], ['Model B', 0]]);
+});
+
+test('authors.json and the warrior files must match', (t) => {
+  assert.match(node('tournament.js', warriors(t, { one: 'Model A' })).stderr, /two\.red has no entry/);
+  assert.match(node('tournament.js', warriors(t, { one: 'A', two: 'B', three: 'C' })).stderr, /three\.red does not exist/);
+});
+
+test('a missing, broken or inconsistent authors.json gives a clear message', (t) => {
+  const fails = (content, message) => {
+    const dir = warriors(t, {});
+    const file = path.join(dir, 'authors.json');
+    if (content === null) rmSync(file);
+    else writeFileSync(file, content);
+    const { status, stderr } = node('check.js', path.join(dir, 'one.red'), dir);
+    assert.equal(status, 1);
+    assert.match(stderr, message);
+  };
+  fails(null, /^Invalid: .*authors\.json is missing$/m);
+  fails('{ "one": ', /^Invalid: cannot read .*authors\.json/m);
+  fails('[]', /must contain one object/);
+  for (const author of ['', ' ', 'Model A ', 7, null]) fails(JSON.stringify({ one: author, two: 'B' }), /author of "one" must be text/);
+  fails(JSON.stringify({ one: 'Model A', two: 'model-a' }), /look like the same model/);
+  assert.equal(tournament(warriors(t, { one: 'M3.1', two: 'M31' })).models.length, 2); // versions stay distinct
+
+  const empty = node('tournament.js', tempDir(t));
+  assert.equal(empty.status, 1);
+  assert.match(empty.stderr, /^Error: .*authors\.json is missing\n$/);
+});
+
+test('check.js skips the checked file itself', () => {
+  const { stdout } = node('check.js', 'test/fixtures/dwarf.red', 'test/fixtures');
+  assert.deepEqual([...stdout.matchAll(/^vs (\w+)/gm)].map((match) => match[1]), ['Imp', 'Mice']);
+});
+
+test('import.py rejects unsafe names and never overwrites', (t) => {
+  const dir = tempDir(t);
+  for (const folder of ['scripts', 'warriors', 'provenance']) mkdirSync(path.join(dir, folder));
+  cpSync(path.join(root, 'scripts/import.py'), path.join(dir, 'scripts/import.py'));
+  const run = (slug, names) => spawnSync('python3', [path.join(dir, 'scripts/import.py'), slug, 'note'], {
+    encoding: 'utf8', input: names.map((name) => `\`\`\`\n;name ${name}\nJMP 0\n\`\`\``).join('\n'),
+  });
+  const saved = () => [...readdirSync(path.join(dir, 'warriors')), ...readdirSync(path.join(dir, 'provenance'))];
+
+  for (const slug of ['../evil', 'a/b', '', 'A', '-a']) assert.equal(run(slug, ['X', 'Y']).status, 1, slug);
+  assert.match(run('model', ['X', 'x!']).stderr, /both programs/);
+  assert.deepEqual(saved(), []);
+  assert.ok(!existsSync(path.join(dir, 'evil.md')));
+
+  assert.equal(run('model', ['X', 'Y']).status, 0);
+  assert.deepEqual(saved(), ['model-x.red', 'model-y.red', 'model.md']);
+  assert.match(run('model', ['Z', 'Y']).stderr, /already exists/);
+  assert.deepEqual(saved(), ['model-x.red', 'model-y.red', 'model.md']);
+});

@@ -13,6 +13,11 @@
   <header>
     <h1>Which model wins Core War?</h1>
     <p>AI models wrote small programs that fight inside one shared memory. Last one running wins. Every fight below is replayed live in your browser.</p>
+    <div class="buttons" role="group" aria-label="Ranking">
+      <button id="show-models" type="button">Model comparison</button>
+      <button id="show-arena" type="button">Open arena</button>
+    </div>
+    <p id="about" class="about"></p>
     <p id="notice" class="notice" hidden></p>
   </header>
 
@@ -36,7 +41,7 @@
     </div>
   </section>
 
-  <section>
+  <section id="model-ranking">
     <h2>Ranking by model</h2>
     <p class="muted">Average points per round: win 3, tie 1, loss 0. Fights between two programs of the same model do not count here.</p>
     <div class="scroll"><table id="models"></table></div>

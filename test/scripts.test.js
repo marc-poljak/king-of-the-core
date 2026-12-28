@@ -40,8 +40,56 @@ test('authors.json decides the scoring, not the ;author line', (t) => {
 });
 
 test('authors.json and the warrior files must match', (t) => {
-  assert.match(node('tournament.js', warriors(t, { one: 'Model A' })).stderr, /two\.red has no entry/);
-  assert.match(node('tournament.js', warriors(t, { one: 'A', two: 'B', three: 'C' })).stderr, /three\.red does not exist/);
+  const output = path.join(tempDir(t), 'out.json');
+  assert.match(node('tournament.js', warriors(t, { one: 'Model A' }), output).stderr, /two\.red has no entry/);
+  assert.match(node('tournament.js', warriors(t, { one: 'A', two: 'B', three: 'C' }), output).stderr, /three\.red does not exist/);
+});
+
+test('the arena adds submissions without touching the model comparison', (t) => {
+  const base = warriors(t, { one: 'Model A', two: 'Model B' });
+  const before = tournament(base);
+  const arena = tempDir(t);
+  const output = path.join(arena, 'arena.json');
+  const play = () => node('tournament.js', '--arena', base, arena, output);
+  writeFileSync(path.join(arena, 'authors.json'), '{}');
+  assert.equal(play().status, 0); // works before the first submission
+
+  writeFileSync(path.join(arena, 'three.red'), ';name Three\nJMP 0\n');
+  writeFileSync(path.join(arena, 'authors.json'), '{ "three": "Model A" }');
+  const { status, stderr } = play();
+  assert.equal(status, 0, stderr);
+  const result = JSON.parse(readFileSync(output, 'utf8'));
+  assert.deepEqual(result.warriors.map((w) => [w.id, w.submitted]), [['one', false], ['two', false], ['three', true]]);
+  assert.ok(result.table.every((row) => row.rounds === 2 * 1922));
+  assert.equal(result.models, undefined);
+  assert.deepEqual(tournament(base), before);
+
+  writeFileSync(path.join(arena, 'one.red'), 'JMP 0\n');
+  writeFileSync(path.join(arena, 'authors.json'), '{ "one": "X", "three": "Model A" }');
+  assert.match(play().stderr, /one\.red exists in both/);
+});
+
+test('an error in the arena leaves both result files untouched', (t) => {
+  const dir = tempDir(t);
+  cpSync(warriors(t, { one: 'Model A', two: 'Model B' }), path.join(dir, 'warriors'), { recursive: true });
+  for (const folder of ['arena', 'data']) mkdirSync(path.join(dir, folder));
+  const run = () => spawnSync(process.execPath, [path.join(root, 'scripts/tournament.js')], { cwd: dir, encoding: 'utf8' });
+
+  writeFileSync(path.join(dir, 'arena/authors.json'), '{ "missing": "X" }');
+  const broken = run();
+  assert.equal(broken.status, 1);
+  assert.match(broken.stderr, /missing\.red does not exist/);
+  assert.deepEqual(readdirSync(path.join(dir, 'data')), []);
+
+  writeFileSync(path.join(dir, 'arena/authors.json'), '{}');
+  assert.equal(run().status, 0);
+  assert.deepEqual(readdirSync(path.join(dir, 'data')).sort(), ['arena.json', 'results.json']);
+});
+
+test('check.js plays against the model comparison and the arena by default', () => {
+  const count = (dir) => readdirSync(path.join(root, dir)).filter((file) => file.endsWith('.red')).length;
+  const { stdout } = node('check.js', 'test/fixtures/imp.red');
+  assert.equal([...stdout.matchAll(/^vs /gm)].length, count('warriors') + count('arena'));
 });
 
 test('a missing, broken or inconsistent authors.json gives a clear message', (t) => {
@@ -61,7 +109,11 @@ test('a missing, broken or inconsistent authors.json gives a clear message', (t)
   fails(JSON.stringify({ one: 'Model A', two: 'model-a' }), /look like the same model/);
   assert.equal(tournament(warriors(t, { one: 'M3.1', two: 'M31' })).models.length, 2); // versions stay distinct
 
-  const empty = node('tournament.js', tempDir(t));
+  // Never guesses the output file, never takes an option for a folder.
+  for (const args of [['warriors'], ['--arena'], ['--arena', 'x'], ['--arena', 'x', 'y'], ['--help', 'x']]) {
+    assert.match(node('tournament.js', ...args).stderr, /^Error: usage/, args.join(' '));
+  }
+  const empty = node('tournament.js', tempDir(t), path.join(tempDir(t), 'out.json'));
   assert.equal(empty.status, 1);
   assert.match(empty.stderr, /^Error: .*authors\.json is missing\n$/);
 });

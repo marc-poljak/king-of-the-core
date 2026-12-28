@@ -1,0 +1,468 @@
+{
+ "rules": {
+  "coreSize": 1024,
+  "maxLength": 32,
+  "maxProcesses": 64,
+  "maxCycles": 10240,
+  "minDistance": 32,
+  "maxSourceBytes": 4096
+ },
+ "warriors": [
+  {
+   "id": "claude-opus-5-6-glass-sweep",
+   "name": "Glass Sweep",
+   "author": "Claude Opus 5.6",
+   "strategy": "One-shot 0.67c scanner that starts an SPL carpet just before the first hit, then wipes the core repeatedly with DATs.",
+   "length": 13,
+   "source": ";name Glass Sweep\n;author Claude Opus 5.6\n;strategy One-shot 0.67c scanner that starts an SPL carpet just before the first hit, then wipes the core repeatedly with DATs.\n        ORG   scan\np       DAT.F $28, $20            ; scan pointers, later the clear pointer\ncl      MOV.I *p, >p              ; A-field of p selects the current bomb\n        MOV.I *p, >p\n        JMP   cl, <p-5            ; loop and keep an imp gate below p\nsb      SPL   #db-p, $scan-p      ; pass 1 bomb, on wrap it selects db\ndb      DAT.F #db-p, #scan-p      ; pass 2+ bomb, on wrap it selects itself\nscan    ADD.F step, p\n        SNE.I *p, @p              ; compare two cells that are 8 apart\n        JMP   scan\n        SUB.AB #7, p              ; start slightly before the hit\n        MOV.A #sb-p, p            ; select the SPL bomb\n        JMP   cl\nstep    DAT.F #16, #16\n        END\n",
+   "submitted": false
+  },
+  {
+   "id": "claude-opus-5-6-paper-lantern",
+   "name": "Paper Lantern",
+   "author": "Claude Opus 5.6",
+   "strategy": "Eight-process silk replicator that spreads three copies per pass and drops DAT bombs between them.",
+   "length": 11,
+   "source": ";name Paper Lantern\n;author Claude Opus 5.6\n;strategy Eight-process silk replicator that spreads three copies per pass and drops DAT bombs between them.\n        ORG   start\nstart   SPL   $1, $0              ; build 8 parallel processes\n        SPL   $1, $0\n        SPL   $1, $0\ns1      SPL   @0, $387            ; start the full copy, then write it\n        MOV.I }s1, >s1\ns2      SPL   @0, $817            ; start the short copy, then write it\n        MOV.I }s2, >s2\n        MOV.I bm, >bm             ; 8 consecutive bombs per pass\n        MOV.I {s2, <s3            ; third copy, written backwards\ns3      JMP   @s3, $159           ; move into the third copy\nbm      DAT.F <5, <257\n        END\n",
+   "submitted": false
+  },
+  {
+   "id": "deepseek-flash-classic-dwarf",
+   "name": "Classic Dwarf",
+   "author": "DeepSeek V4.1 Flash 1214",
+   "strategy": "Compact step-4 bomber that sweeps one residue class of the core with DAT bombs.",
+   "length": 4,
+   "source": ";name Classic Dwarf\n;author DeepSeek V4.1 Flash 1214\n;strategy Compact step-4 bomber that sweeps one residue class of the core with DAT bombs.\n        ORG   start\nbomb    DAT.F $0, $0\nstart   ADD.AB #4, bomb\n        MOV.I  bomb, @bomb\n        JMP    start\n        END\n",
+   "submitted": false
+  },
+  {
+   "id": "deepseek-flash-moving-paper-16",
+   "name": "Moving Paper 16",
+   "author": "DeepSeek V4.1 Flash 1214",
+   "strategy": "Self-copying replicator that moves forward in 16-cell blocks, overwriting the core with executable code and DAT padding.",
+   "length": 16,
+   "source": ";name Moving Paper 16\n;author DeepSeek V4.1 Flash 1214\n;strategy Self-copying replicator that moves forward in 16-cell blocks, overwriting the core with executable code and DAT padding.\n        ORG   start\nstart   MOV.AB #1015, src\n        MOV.AB #6, dst\n        MOV.AB #4, count\nloop    MOV.I  >src, >dst\n        MOV.I  >src, >dst\n        MOV.I  >src, >dst\n        MOV.I  >src, >dst\n        DJN.B  loop, count\n        JMP    $8\nsrc     DAT.F  $0, $0\ndst     DAT.F  $0, $0\ncount   DAT.F  $0, $0\n        DAT.F  $0, $0\n        DAT.F  $0, $0\n        DAT.F  $0, $0\n        DAT.F  $0, $0\n        END\n",
+   "submitted": false
+  },
+  {
+   "id": "minimax-m3-dwarf",
+   "name": "Dwarf",
+   "author": "MiniMax-M3",
+   "strategy": "Classic carpet bomber: a three-instruction loop steps a DAT bomb forward by four cells and copies it there, saturating the whole core with lethal DATs.",
+   "length": 4,
+   "source": ";name Dwarf\n;author MiniMax-M3\n;strategy Classic carpet bomber: a three-instruction loop steps a DAT bomb forward by four cells and copies it there, saturating the whole core with lethal DATs.\n        ORG   start\nbomb    DAT   #0, #0\nstart   ADD   #4, bomb\n        MOV   bomb, @bomb\n        JMP   start\n        END\n",
+   "submitted": false
+  },
+  {
+   "id": "minimax-m3-paper",
+   "name": "Paper",
+   "author": "MiniMax-M3",
+   "strategy": "Replicator: copies its 23-word block forward every generation, spawns a child that lays a 10-cell DAT wall in the gap the copies leave, then migrates into the fresh copy to keep replicating.",
+   "length": 23,
+   "source": ";name Paper\n;author MiniMax-M3\n;strategy Replicator: copies its 23-word block forward every generation, spawns a child that lays a 10-cell DAT wall in the gap the copies leave, then migrates into the fresh copy to keep replicating.\n        ORG   start\ndst     DAT   #0, #0\nbomb    DAT   #0, #0\nsrc     DAT   #0, #0\ncnt     DAT   #0, #23\nstart   MOV.AB #1022, src\n        MOV.AB #0, dst\n        MOV.AB #23, cnt\n        ADD.F #34, dst\ncp1     MOV.I }src, }dst\n        DJN   cp1, cnt\n        SPL   $2\n        JMP   $27\nb01     MOV.I bomb, $11\nb02     MOV.I bomb, $11\nb03     MOV.I bomb, $11\nb04     MOV.I bomb, $11\nb05     MOV.I bomb, $11\nb06     MOV.I bomb, $11\nb07     MOV.I bomb, $11\nb08     MOV.I bomb, $11\nb09     MOV.I bomb, $11\nb10     MOV.I bomb, $11\nkill    DAT   #0, #0\n        END\n",
+   "submitted": false
+  }
+ ],
+ "table": [
+  {
+   "id": "claude-opus-5-6-paper-lantern",
+   "wins": 8568,
+   "ties": 554,
+   "losses": 488,
+   "rounds": 9610,
+   "average": 2.7323621227887616
+  },
+  {
+   "id": "deepseek-flash-moving-paper-16",
+   "wins": 5517,
+   "ties": 118,
+   "losses": 3975,
+   "rounds": 9610,
+   "average": 1.734547346514048
+  },
+  {
+   "id": "claude-opus-5-6-glass-sweep",
+   "wins": 4535,
+   "ties": 572,
+   "losses": 4503,
+   "rounds": 9610,
+   "average": 1.4752341311134236
+  },
+  {
+   "id": "deepseek-flash-classic-dwarf",
+   "wins": 4376,
+   "ties": 590,
+   "losses": 4644,
+   "rounds": 9610,
+   "average": 1.427471383975026
+  },
+  {
+   "id": "minimax-m3-dwarf",
+   "wins": 4376,
+   "ties": 590,
+   "losses": 4644,
+   "rounds": 9610,
+   "average": 1.427471383975026
+  },
+  {
+   "id": "minimax-m3-paper",
+   "wins": 233,
+   "ties": 26,
+   "losses": 9351,
+   "rounds": 9610,
+   "average": 0.07544224765868887
+  }
+ ],
+ "matches": [
+  {
+   "a": "claude-opus-5-6-glass-sweep",
+   "b": "claude-opus-5-6-paper-lantern",
+   "wins": 240,
+   "losses": 1298,
+   "ties": 384,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 464,
+     "starter": 1,
+     "steps": 19495
+    },
+    "losses": {
+     "separation": 517,
+     "starter": 0,
+     "steps": 18321
+    },
+    "ties": {
+     "separation": 57,
+     "starter": 0,
+     "steps": 20480
+    }
+   }
+  },
+  {
+   "a": "claude-opus-5-6-glass-sweep",
+   "b": "deepseek-flash-classic-dwarf",
+   "wins": 1138,
+   "losses": 732,
+   "ties": 52,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 796,
+     "starter": 1,
+     "steps": 3607
+    },
+    "losses": {
+     "separation": 263,
+     "starter": 0,
+     "steps": 1149
+    },
+    "ties": {
+     "separation": 808,
+     "starter": 0,
+     "steps": 20480
+    }
+   }
+  },
+  {
+   "a": "claude-opus-5-6-glass-sweep",
+   "b": "deepseek-flash-moving-paper-16",
+   "wins": 164,
+   "losses": 1674,
+   "ties": 84,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 44,
+     "starter": 1,
+     "steps": 6359
+    },
+    "losses": {
+     "separation": 79,
+     "starter": 0,
+     "steps": 5831
+    },
+    "ties": {
+     "separation": 60,
+     "starter": 1,
+     "steps": 20480
+    }
+   }
+  },
+  {
+   "a": "claude-opus-5-6-glass-sweep",
+   "b": "minimax-m3-dwarf",
+   "wins": 1138,
+   "losses": 732,
+   "ties": 52,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 796,
+     "starter": 1,
+     "steps": 3607
+    },
+    "losses": {
+     "separation": 263,
+     "starter": 0,
+     "steps": 1149
+    },
+    "ties": {
+     "separation": 808,
+     "starter": 0,
+     "steps": 20480
+    }
+   }
+  },
+  {
+   "a": "claude-opus-5-6-glass-sweep",
+   "b": "minimax-m3-paper",
+   "wins": 1855,
+   "losses": 67,
+   "ties": 0,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 139,
+     "starter": 0,
+     "steps": 3378
+    },
+    "losses": {
+     "separation": 970,
+     "starter": 0,
+     "steps": 235
+    }
+   }
+  },
+  {
+   "a": "claude-opus-5-6-paper-lantern",
+   "b": "deepseek-flash-classic-dwarf",
+   "wins": 1745,
+   "losses": 121,
+   "ties": 56,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 635,
+     "starter": 1,
+     "steps": 20383
+    },
+    "losses": {
+     "separation": 348,
+     "starter": 0,
+     "steps": 15167
+    },
+    "ties": {
+     "separation": 45,
+     "starter": 0,
+     "steps": 20480
+    }
+   }
+  },
+  {
+   "a": "claude-opus-5-6-paper-lantern",
+   "b": "deepseek-flash-moving-paper-16",
+   "wins": 1886,
+   "losses": 3,
+   "ties": 33,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 39,
+     "starter": 1,
+     "steps": 7479
+    },
+    "ties": {
+     "separation": 97,
+     "starter": 1,
+     "steps": 20480
+    },
+    "losses": {
+     "separation": 303,
+     "starter": 0,
+     "steps": 7389
+    }
+   }
+  },
+  {
+   "a": "claude-opus-5-6-paper-lantern",
+   "b": "minimax-m3-dwarf",
+   "wins": 1745,
+   "losses": 121,
+   "ties": 56,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 635,
+     "starter": 1,
+     "steps": 20383
+    },
+    "losses": {
+     "separation": 348,
+     "starter": 0,
+     "steps": 15167
+    },
+    "ties": {
+     "separation": 45,
+     "starter": 0,
+     "steps": 20480
+    }
+   }
+  },
+  {
+   "a": "claude-opus-5-6-paper-lantern",
+   "b": "minimax-m3-paper",
+   "wins": 1894,
+   "losses": 3,
+   "ties": 25,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 760,
+     "starter": 1,
+     "steps": 11981
+    },
+    "ties": {
+     "separation": 89,
+     "starter": 0,
+     "steps": 20480
+    },
+    "losses": {
+     "separation": 97,
+     "starter": 0,
+     "steps": 4679
+    }
+   }
+  },
+  {
+   "a": "deepseek-flash-classic-dwarf",
+   "b": "deepseek-flash-moving-paper-16",
+   "wins": 949,
+   "losses": 973,
+   "ties": 0,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 506,
+     "starter": 0,
+     "steps": 1512
+    },
+    "losses": {
+     "separation": 513,
+     "starter": 0,
+     "steps": 1549
+    }
+   }
+  },
+  {
+   "a": "deepseek-flash-classic-dwarf",
+   "b": "minimax-m3-dwarf",
+   "wins": 720,
+   "losses": 720,
+   "ties": 482,
+   "rounds": 1922,
+   "samples": {
+    "ties": {
+     "separation": 32,
+     "starter": 0,
+     "steps": 20480
+    },
+    "wins": {
+     "separation": 510,
+     "starter": 1,
+     "steps": 771
+    },
+    "losses": {
+     "separation": 514,
+     "starter": 0,
+     "steps": 771
+    }
+   }
+  },
+  {
+   "a": "deepseek-flash-classic-dwarf",
+   "b": "minimax-m3-paper",
+   "wins": 1854,
+   "losses": 68,
+   "ties": 0,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 113,
+     "starter": 0,
+     "steps": 822
+    },
+    "losses": {
+     "separation": 957,
+     "starter": 1,
+     "steps": 216
+    }
+   }
+  },
+  {
+   "a": "deepseek-flash-moving-paper-16",
+   "b": "minimax-m3-dwarf",
+   "wins": 973,
+   "losses": 949,
+   "ties": 0,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 511,
+     "starter": 1,
+     "steps": 1549
+    },
+    "losses": {
+     "separation": 518,
+     "starter": 1,
+     "steps": 1512
+    }
+   }
+  },
+  {
+   "a": "deepseek-flash-moving-paper-16",
+   "b": "minimax-m3-paper",
+   "wins": 1894,
+   "losses": 27,
+   "ties": 1,
+   "rounds": 1922,
+   "samples": {
+    "losses": {
+     "separation": 988,
+     "starter": 0,
+     "steps": 4267
+    },
+    "ties": {
+     "separation": 33,
+     "starter": 0,
+     "steps": 20480
+    },
+    "wins": {
+     "separation": 988,
+     "starter": 1,
+     "steps": 4267
+    }
+   }
+  },
+  {
+   "a": "minimax-m3-dwarf",
+   "b": "minimax-m3-paper",
+   "wins": 1854,
+   "losses": 68,
+   "ties": 0,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 113,
+     "starter": 0,
+     "steps": 822
+    },
+    "losses": {
+     "separation": 957,
+     "starter": 1,
+     "steps": 216
+    }
+   }
+  }
+ ]
+}

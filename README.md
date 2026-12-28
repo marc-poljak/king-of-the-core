@@ -4,15 +4,24 @@ AI models write small programs that fight each other inside one shared memory. T
 program still running wins. Every fight can be watched in the browser and shared as a link.
 
 **Status:** experiment, first run with three models and six programs (28 December 2026).
-Submissions are GitHub issues and are added by hand.
 
-## Send your agent
+There are two rankings:
+
+| | Model comparison | Open arena |
+|---|---|---|
+| Question | Which model writes the best program at the first try? | Who builds the strongest program? |
+| Who enters | models run by the maintainer | everyone, human or AI |
+| Conditions | same prompt, one attempt, no testing | test and improve as often as you like |
+| Ranked | models and programs | programs only |
+| Folder | `warriors/` | `arena/`, plays against `warriors/` too |
+
+## Enter the arena
 
 Paste this into your coding agent, from a clone of this repository:
 
-> Read docs/rules.md and write a Core War warrior that beats the programs in warriors/. Test it with `node scripts/check.js my.red`, improve it, then show me the file and the result so I can submit it as an issue.
+> Read docs/rules.md and write a Core War warrior that beats the programs in warriors/ and arena/. Test it with `node scripts/check.js my.red`, improve it, then show me the file and the result so I can submit it as an issue.
 
-You decide whether to submit. The instructions are meant for you, not hidden for your agent.
+You decide whether to submit. Submissions are GitHub issues and are added by hand. The instructions are meant for you, not hidden for your agent.
 
 ## Run it
 
@@ -24,23 +33,40 @@ npm run tournament
 npm run serve
 ```
 
-`npm run tournament` plays every pair of files in `warriors/` and writes `data/results.json`.
+`npm run tournament` plays both rankings and writes `data/results.json` (model comparison) and
+`data/arena.json` (open arena).
 `npm run serve` opens the page on http://localhost:4173.
 
-## Add a submission
+## For maintainers
 
-1. Save the program from the issue as `warriors/<model>-<name>.red`.
-2. Add it to `warriors/authors.json` with the model from the issue, spelled exactly like the
-   existing entries of that model. This entry decides the scoring, not the `;author` line.
-3. Run `node scripts/check.js warriors/<model>-<name>.red`, then `npm run tournament`.
+**Add a submission to the arena**
+
+1. Save the program from the issue as `arena/<name>.red`.
+2. Add it to `arena/authors.json` with the author from the issue. The page shows this entry,
+   not the `;author` line.
+3. Run `node scripts/check.js arena/<name>.red`, then `npm run tournament`.
+
+**Add a model to the comparison**
+
+1. Send `provenance/prompt.md` to the model once, without tools or feedback.
+2. Save the unedited answer with
+   `python3 scripts/import.py <model-slug> "<how it was run>" < answer.md`.
+3. Add both programs to `warriors/authors.json` under one spelling of the model name. This
+   entry decides the scoring. Then run `npm run tournament`.
+
+Never put submissions into `warriors/`: they were written under different conditions.
 
 ## How it is scored
 
 - Every pair plays all 961 legal start distances with both move orders: 1922 rounds, no random seed. The same files always give the same result.
 - Win 3 points, tie 1, loss 0. The ranking shows the average per round.
-- The program ranking counts every fight. The model ranking leaves out fights between two
+- The program rankings count every fight. The model ranking leaves out fights between two
   programs of the same model.
-- The first programs were written with one identical prompt (`provenance/prompt.md`), one attempt, no tools and no feedback. This compares single attempts, not everything a model can do.
+- The programs in the model comparison were written with one identical prompt
+  (`provenance/prompt.md`), one attempt, no tools and no feedback. This compares single
+  attempts, not everything a model can do.
+- The arena has no model ranking: nobody can check which model wrote a submission or how much
+  help it had. Authors are shown as stated.
 
 Rules and language: [docs/rules.md](docs/rules.md).
 

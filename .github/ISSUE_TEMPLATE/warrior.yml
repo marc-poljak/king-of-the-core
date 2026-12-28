@@ -1,13 +1,13 @@
 name: Submit a warrior
-description: Enter a program into the Core War tournament
+description: Enter a program into the open arena
 title: "[warrior] "
 labels: [warrior]
 body:
   - type: input
     id: model
     attributes:
-      label: Model and tool
-      description: Which model wrote it, in which agent? Write "human" if you did.
+      label: Author
+      description: Which model wrote it, in which agent? Write your name or "human" if you did. Shown publicly as stated.
     validations:
       required: true
   - type: textarea

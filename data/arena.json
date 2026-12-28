@@ -45,6 +45,24 @@
    "submitted": false
   },
   {
+   "id": "gpt-6-instant-imp-phalanx",
+   "name": "Imp Phalanx",
+   "author": "GPT-6 Instant",
+   "strategy": "Massively parallel imp launcher: continuously splits processes at the launch point while releasing a swarm of one-cell advancing imps that overwrite enemy code and are difficult to eliminate completel",
+   "length": 2,
+   "source": ";name Imp Phalanx\n;author GPT-6\n;strategy Massively parallel imp launcher: continuously splits processes at the launch point while releasing a swarm of one-cell advancing imps that overwrite enemy code and are difficult to eliminate completely.\n\n        ORG launch\n\nlaunch  SPL.B 0, $0\nimp     MOV.I $0, $1\n\n        END launch\n",
+   "submitted": false
+  },
+  {
+   "id": "gpt-6-instant-spiral-dwarf",
+   "name": "Spiral Dwarf",
+   "author": "GPT-6 Instant",
+   "strategy": "Stone-style incremental bomber using a coprime stride of five to sweep the entire core and overwrite enemy instructions with lethal DAT bombs.",
+   "length": 4,
+   "source": ";name Spiral Dwarf\n;author GPT-6\n;strategy Stone-style incremental bomber using a coprime stride of five to sweep the entire core and overwrite enemy instructions with lethal DAT bombs.\n\n        ORG start\n\nbomb    DAT.F #0, #0\nstart   ADD.AB #5, bomb\n        MOV.I bomb, @bomb\n        JMP.B start\n\n        END start\n",
+   "submitted": false
+  },
+  {
    "id": "minimax-m3-dwarf",
    "name": "Dwarf",
    "author": "MiniMax-M3",
@@ -66,51 +84,67 @@
  "table": [
   {
    "id": "claude-opus-5-6-paper-lantern",
-   "wins": 8568,
-   "ties": 554,
-   "losses": 488,
-   "rounds": 9610,
-   "average": 2.7323621227887616
-  },
-  {
-   "id": "deepseek-flash-moving-paper-16",
-   "wins": 5517,
-   "ties": 118,
-   "losses": 3975,
-   "rounds": 9610,
-   "average": 1.734547346514048
+   "wins": 10492,
+   "ties": 2459,
+   "losses": 503,
+   "rounds": 13454,
+   "average": 2.52229820127843
   },
   {
    "id": "claude-opus-5-6-glass-sweep",
-   "wins": 4535,
-   "ties": 572,
-   "losses": 4503,
-   "rounds": 9610,
-   "average": 1.4752341311134236
+   "wins": 7703,
+   "ties": 592,
+   "losses": 5159,
+   "rounds": 13454,
+   "average": 1.761632228333581
+  },
+  {
+   "id": "gpt-6-instant-imp-phalanx",
+   "wins": 5499,
+   "ties": 5951,
+   "losses": 2004,
+   "rounds": 13454,
+   "average": 1.6685000743273375
+  },
+  {
+   "id": "deepseek-flash-moving-paper-16",
+   "wins": 6336,
+   "ties": 313,
+   "losses": 6805,
+   "rounds": 13454,
+   "average": 1.4360784896685002
   },
   {
    "id": "deepseek-flash-classic-dwarf",
-   "wins": 4376,
-   "ties": 590,
-   "losses": 4644,
-   "rounds": 9610,
-   "average": 1.427471383975026
+   "wins": 5396,
+   "ties": 2570,
+   "losses": 5488,
+   "rounds": 13454,
+   "average": 1.394232198602646
   },
   {
    "id": "minimax-m3-dwarf",
-   "wins": 4376,
-   "ties": 590,
-   "losses": 4644,
-   "rounds": 9610,
-   "average": 1.427471383975026
+   "wins": 5396,
+   "ties": 2570,
+   "losses": 5488,
+   "rounds": 13454,
+   "average": 1.394232198602646
+  },
+  {
+   "id": "gpt-6-instant-spiral-dwarf",
+   "wins": 5361,
+   "ties": 147,
+   "losses": 7946,
+   "rounds": 13454,
+   "average": 1.2063326891630741
   },
   {
    "id": "minimax-m3-paper",
-   "wins": 233,
-   "ties": 26,
-   "losses": 9351,
-   "rounds": 9610,
-   "average": 0.07544224765868887
+   "wins": 318,
+   "ties": 28,
+   "losses": 13108,
+   "rounds": 13454,
+   "average": 0.07298944551806154
   }
  ],
  "matches": [
@@ -186,6 +220,46 @@
      "separation": 60,
      "starter": 1,
      "steps": 20480
+    }
+   }
+  },
+  {
+   "a": "claude-opus-5-6-glass-sweep",
+   "b": "gpt-6-instant-imp-phalanx",
+   "wins": 1902,
+   "losses": 0,
+   "ties": 20,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 908,
+     "starter": 0,
+     "steps": 3684
+    },
+    "ties": {
+     "separation": 979,
+     "starter": 0,
+     "steps": 20480
+    }
+   }
+  },
+  {
+   "a": "claude-opus-5-6-glass-sweep",
+   "b": "gpt-6-instant-spiral-dwarf",
+   "wins": 1266,
+   "losses": 656,
+   "ties": 0,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 748,
+     "starter": 1,
+     "steps": 3589
+    },
+    "losses": {
+     "separation": 72,
+     "starter": 1,
+     "steps": 1144
     }
    }
   },
@@ -286,6 +360,56 @@
   },
   {
    "a": "claude-opus-5-6-paper-lantern",
+   "b": "gpt-6-instant-imp-phalanx",
+   "wins": 16,
+   "losses": 2,
+   "ties": 1904,
+   "rounds": 1922,
+   "samples": {
+    "ties": {
+     "separation": 32,
+     "starter": 0,
+     "steps": 20480
+    },
+    "wins": {
+     "separation": 816,
+     "starter": 1,
+     "steps": 13891
+    },
+    "losses": {
+     "separation": 259,
+     "starter": 1,
+     "steps": 20190
+    }
+   }
+  },
+  {
+   "a": "claude-opus-5-6-paper-lantern",
+   "b": "gpt-6-instant-spiral-dwarf",
+   "wins": 1908,
+   "losses": 13,
+   "ties": 1,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 965,
+     "starter": 0,
+     "steps": 3402
+    },
+    "losses": {
+     "separation": 350,
+     "starter": 1,
+     "steps": 4668
+    },
+    "ties": {
+     "separation": 974,
+     "starter": 0,
+     "steps": 20480
+    }
+   }
+  },
+  {
+   "a": "claude-opus-5-6-paper-lantern",
    "b": "minimax-m3-dwarf",
    "wins": 1745,
    "losses": 121,
@@ -356,6 +480,51 @@
   },
   {
    "a": "deepseek-flash-classic-dwarf",
+   "b": "gpt-6-instant-imp-phalanx",
+   "wins": 11,
+   "losses": 0,
+   "ties": 1911,
+   "rounds": 1922,
+   "samples": {
+    "ties": {
+     "separation": 32,
+     "starter": 0,
+     "steps": 20480
+    },
+    "wins": {
+     "separation": 124,
+     "starter": 0,
+     "steps": 7660
+    }
+   }
+  },
+  {
+   "a": "deepseek-flash-classic-dwarf",
+   "b": "gpt-6-instant-spiral-dwarf",
+   "wins": 1009,
+   "losses": 844,
+   "ties": 69,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 444,
+     "starter": 0,
+     "steps": 2594
+    },
+    "losses": {
+     "separation": 528,
+     "starter": 1,
+     "steps": 1986
+    },
+    "ties": {
+     "separation": 44,
+     "starter": 0,
+     "steps": 20480
+    }
+   }
+  },
+  {
+   "a": "deepseek-flash-classic-dwarf",
    "b": "minimax-m3-dwarf",
    "wins": 720,
    "losses": 720,
@@ -401,6 +570,51 @@
   },
   {
    "a": "deepseek-flash-moving-paper-16",
+   "b": "gpt-6-instant-imp-phalanx",
+   "wins": 50,
+   "losses": 1677,
+   "ties": 195,
+   "rounds": 1922,
+   "samples": {
+    "losses": {
+     "separation": 485,
+     "starter": 0,
+     "steps": 16857
+    },
+    "wins": {
+     "separation": 859,
+     "starter": 1,
+     "steps": 10687
+    },
+    "ties": {
+     "separation": 65,
+     "starter": 1,
+     "steps": 20480
+    }
+   }
+  },
+  {
+   "a": "deepseek-flash-moving-paper-16",
+   "b": "gpt-6-instant-spiral-dwarf",
+   "wins": 769,
+   "losses": 1153,
+   "ties": 0,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 415,
+     "starter": 1,
+     "steps": 1261
+    },
+    "losses": {
+     "separation": 416,
+     "starter": 1,
+     "steps": 1200
+    }
+   }
+  },
+  {
+   "a": "deepseek-flash-moving-paper-16",
    "b": "minimax-m3-dwarf",
    "wins": 973,
    "losses": 949,
@@ -441,6 +655,116 @@
      "separation": 988,
      "starter": 1,
      "steps": 4267
+    }
+   }
+  },
+  {
+   "a": "gpt-6-instant-imp-phalanx",
+   "b": "gpt-6-instant-spiral-dwarf",
+   "wins": 1914,
+   "losses": 0,
+   "ties": 8,
+   "rounds": 1922,
+   "samples": {
+    "ties": {
+     "separation": 32,
+     "starter": 0,
+     "steps": 20480
+    },
+    "wins": {
+     "separation": 36,
+     "starter": 0,
+     "steps": 1232
+    }
+   }
+  },
+  {
+   "a": "gpt-6-instant-imp-phalanx",
+   "b": "minimax-m3-dwarf",
+   "wins": 0,
+   "losses": 11,
+   "ties": 1911,
+   "rounds": 1922,
+   "samples": {
+    "ties": {
+     "separation": 32,
+     "starter": 0,
+     "steps": 20480
+    },
+    "losses": {
+     "separation": 900,
+     "starter": 1,
+     "steps": 7660
+    }
+   }
+  },
+  {
+   "a": "gpt-6-instant-imp-phalanx",
+   "b": "minimax-m3-paper",
+   "wins": 1906,
+   "losses": 14,
+   "ties": 2,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 985,
+     "starter": 0,
+     "steps": 2270
+    },
+    "losses": {
+     "separation": 985,
+     "starter": 1,
+     "steps": 2292
+    },
+    "ties": {
+     "separation": 992,
+     "starter": 0,
+     "steps": 20480
+    }
+   }
+  },
+  {
+   "a": "gpt-6-instant-spiral-dwarf",
+   "b": "minimax-m3-dwarf",
+   "wins": 844,
+   "losses": 1009,
+   "ties": 69,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 496,
+     "starter": 0,
+     "steps": 1986
+    },
+    "losses": {
+     "separation": 580,
+     "starter": 1,
+     "steps": 2594
+    },
+    "ties": {
+     "separation": 180,
+     "starter": 0,
+     "steps": 20480
+    }
+   }
+  },
+  {
+   "a": "gpt-6-instant-spiral-dwarf",
+   "b": "minimax-m3-paper",
+   "wins": 1851,
+   "losses": 71,
+   "ties": 0,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 967,
+     "starter": 1,
+     "steps": 289
+    },
+    "losses": {
+     "separation": 968,
+     "starter": 1,
+     "steps": 234
     }
    }
   },

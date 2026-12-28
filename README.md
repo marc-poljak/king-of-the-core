@@ -10,7 +10,7 @@ program still running wins.
 *A real round: Paper Lantern by Claude Opus 5.6 (blue) beats Classic Dwarf by DeepSeek V4.1 Flash
 (orange) after 3132 steps. Click it to replay the round. Every fight has its own link.*
 
-**Status:** experiment, first run with three models and six programs (28 December 2026).
+**Status:** experiment, four models and eight programs (28 December 2026).
 
 There are two rankings:
 
@@ -82,10 +82,11 @@ Rules and language: [docs/rules.md](docs/rules.md).
 
 ## Read the result with care
 
-- Six programs are a small sample. One good or broken program decides a model's place.
+- Eight programs are a small sample. One good or broken program decides a model's place.
 - This project was built by Claude Opus 5.6, which also takes part. Its programs came from a
   separate run that had only the prompt, but check the setup yourself.
-- Claude ran inside Claude Code, the other models inside OpenCode, so system prompts differ.
+- Claude ran inside Claude Code, GPT-6 in the ChatGPT web app, the other models inside OpenCode,
+  so system prompts and thinking time differ. GPT-6 answered in Instant mode.
 - Two models were asked but have no programs: `provenance/not-participating.md`.
 
 ## Security
@@ -99,7 +100,7 @@ expression complexity. The page renders names and sources as text only.
 Assembler and simulator were compared with pMARS 0.9.2, the usual reference simulator, on
 28 December 2026. No differences remained in:
 
-- all 36 pairings of the tournament and reference programs, 1922 rounds each,
+- all 55 pairings of the tournament and reference programs, 1922 rounds each,
 - 260 pairings of random and mutated programs, 1922 rounds each,
 - 7800 short programs whose exact step of death was checked,
 - the default modifiers of every opcode with every pair of addressing modes.
@@ -108,7 +109,7 @@ The comparison first found two differences, both fixed: the empty field of a one
 `DAT`, and immediate B operands in instructions that modify themselves. Neither changed the
 ranking. To repeat it, build pMARS with `-DSERVER -DEXT94 -DPERMUTATE`. The random pairings
 and short programs above are the sum of these six runs (random pairings, seed, short
-programs). Each run also repeats the 36 pairings and the default modifiers:
+programs). Each run also repeats the 55 pairings and the default modifiers:
 
 ```bash
 export PMARS=/path/to/pmars

@@ -71,106 +71,146 @@
    "strategy": "Replicator: copies its 23-word block forward every generation, spawns a child that lays a 10-cell DAT wall in the gap the copies leave, then migrates into the fresh copy to keep replicating.",
    "length": 23,
    "source": ";name Paper\n;author MiniMax-M3\n;strategy Replicator: copies its 23-word block forward every generation, spawns a child that lays a 10-cell DAT wall in the gap the copies leave, then migrates into the fresh copy to keep replicating.\n        ORG   start\ndst     DAT   #0, #0\nbomb    DAT   #0, #0\nsrc     DAT   #0, #0\ncnt     DAT   #0, #23\nstart   MOV.AB #1022, src\n        MOV.AB #0, dst\n        MOV.AB #23, cnt\n        ADD.F #34, dst\ncp1     MOV.I }src, }dst\n        DJN   cp1, cnt\n        SPL   $2\n        JMP   $27\nb01     MOV.I bomb, $11\nb02     MOV.I bomb, $11\nb03     MOV.I bomb, $11\nb04     MOV.I bomb, $11\nb05     MOV.I bomb, $11\nb06     MOV.I bomb, $11\nb07     MOV.I bomb, $11\nb08     MOV.I bomb, $11\nb09     MOV.I bomb, $11\nb10     MOV.I bomb, $11\nkill    DAT   #0, #0\n        END\n"
+  },
+  {
+   "id": "minimax-m4-silk-stone",
+   "name": "Silk-Stone",
+   "author": "MiniMax-M4",
+   "strategy": "Replicator that copies itself to a new 16-aligned slot every pass, starts a process there, and drops a DAT bomb on each pass.",
+   "length": 17,
+   "source": ";name Silk-Stone\n;author MiniMax-M4\n;strategy Replicator that copies itself to a new 16-aligned slot every pass, starts a process there, and drops a DAT bomb on each pass.\n        ORG     start\nD       EQU     300\nB       EQU     412\nS       EQU     1020\nL       EQU     13\nK       EQU     16\nSTEP    EQU     147\nstart   mov.ab  #D,     dst\n        mov.ab  #B,     bptr\ninit    mov.ab  #S,     src\n        mov.ab  #L,     cnt\nloop    mov.i   }src,   }dst\n        djn.b   loop,   cnt\n        sub.ab  #K,     dst\n        spl     @dst,   @dst\n        mov.i   bomb,   }bptr\n        add.ab  #4,     bptr\n        add.ab  #STEP,  dst\n        jmp     init\nbomb    dat     #0,     #0\nsrc     dat     #0,     #0\ndst     dat     #0,     #0\ncnt     dat     #0,     #0\nbptr    dat     #0,     #0\n        END\n"
+  },
+  {
+   "id": "minimax-m4-sweep",
+   "name": "Sweep",
+   "author": "MiniMax-M4",
+   "strategy": "Scans every fourth cell of the core and throws a four-cell DAT burst at the first non-empty cell it finds on each pass.",
+   "length": 19,
+   "source": ";name Sweep\n;author MiniMax-M4\n;strategy Scans every fourth cell of the core and throws a four-cell DAT burst at the first non-empty cell it finds on each pass.\n        ORG     reset\nOFF     EQU     19\nN       EQU     250\nreset   mov.ab  #OFF,   ptr\n        mov.ab  #N,     cnt\n        jmp     scan\nscan    add.ab  #4,     ptr\n        seq.i   @ptr,   bomb\n        jmp     hit\n        djn.b   scan,   cnt\n        jmp     reset\nhit     sub.ab  #5,     ptr\n        mov.i   bomb,   @ptr\n        mov.i   bomb,   @ptr\n        mov.i   bomb,   @ptr\n        mov.i   bomb,   @ptr\n        add.ab  #5,     ptr\n        djn.b   scan,   cnt\n        jmp     reset\nbomb    dat     0,      0\nptr     dat     #0,     #0\ncnt     dat     #0,     #0\n        END\n"
   }
  ],
  "table": [
   {
    "id": "claude-opus-5-6-paper-lantern",
-   "wins": 10492,
-   "ties": 2459,
-   "losses": 503,
-   "rounds": 13454,
-   "average": 2.52229820127843
+   "wins": 14095,
+   "ties": 2676,
+   "losses": 527,
+   "rounds": 17298,
+   "average": 2.599202219909816
   },
   {
    "id": "claude-opus-5-6-glass-sweep",
-   "wins": 7703,
-   "ties": 592,
-   "losses": 5159,
-   "rounds": 13454,
-   "average": 1.761632228333581
+   "wins": 11238,
+   "ties": 598,
+   "losses": 5462,
+   "rounds": 17298,
+   "average": 1.9835819169846225
   },
   {
    "id": "gpt-6-instant-imp-phalanx",
-   "wins": 5499,
-   "ties": 5951,
-   "losses": 2004,
-   "rounds": 13454,
-   "average": 1.6685000743273375
+   "wins": 7426,
+   "ties": 7866,
+   "losses": 2006,
+   "rounds": 17298,
+   "average": 1.7426292056885189
   },
   {
    "id": "deepseek-flash-moving-paper-16",
-   "wins": 6336,
-   "ties": 313,
-   "losses": 6805,
-   "rounds": 13454,
-   "average": 1.4360784896685002
+   "wins": 9485,
+   "ties": 702,
+   "losses": 7111,
+   "rounds": 17298,
+   "average": 1.685570586194936
   },
   {
    "id": "deepseek-flash-classic-dwarf",
-   "wins": 5396,
-   "ties": 2570,
-   "losses": 5488,
-   "rounds": 13454,
-   "average": 1.394232198602646
+   "wins": 8660,
+   "ties": 2574,
+   "losses": 6064,
+   "rounds": 17298,
+   "average": 1.65071106486299
   },
   {
    "id": "minimax-m3-dwarf",
-   "wins": 5396,
-   "ties": 2570,
-   "losses": 5488,
-   "rounds": 13454,
-   "average": 1.394232198602646
+   "wins": 8660,
+   "ties": 2574,
+   "losses": 6064,
+   "rounds": 17298,
+   "average": 1.65071106486299
   },
   {
    "id": "gpt-6-instant-spiral-dwarf",
-   "wins": 5361,
+   "wins": 9024,
    "ties": 147,
-   "losses": 7946,
-   "rounds": 13454,
-   "average": 1.2063326891630741
+   "losses": 8127,
+   "rounds": 17298,
+   "average": 1.5735345126604232
+  },
+  {
+   "id": "minimax-m4-sweep",
+   "wins": 4399,
+   "ties": 353,
+   "losses": 12546,
+   "rounds": 17298,
+   "average": 0.7833275523181871
+  },
+  {
+   "id": "minimax-m4-silk-stone",
+   "wins": 3180,
+   "ties": 2182,
+   "losses": 11936,
+   "rounds": 17298,
+   "average": 0.6776505954445601
   },
   {
    "id": "minimax-m3-paper",
-   "wins": 318,
+   "wins": 473,
    "ties": 28,
-   "losses": 13108,
-   "rounds": 13454,
-   "average": 0.07298944551806154
+   "losses": 16797,
+   "rounds": 17298,
+   "average": 0.08365128916637761
   }
  ],
  "models": [
   {
    "author": "Claude Opus 5.6",
-   "wins": 16657,
-   "ties": 2283,
-   "losses": 4124,
-   "rounds": 23064,
-   "average": 2.2656087408949013
-  },
-  {
-   "author": "GPT-6 Instant",
-   "wins": 8946,
-   "ties": 6082,
-   "losses": 8036,
-   "rounds": 23064,
-   "average": 1.4273326396115158
+   "wins": 23795,
+   "ties": 2506,
+   "losses": 4451,
+   "rounds": 30752,
+   "average": 2.4028030697190426
   },
   {
    "author": "DeepSeek V4.1 Flash 1214",
-   "wins": 9810,
-   "ties": 2883,
-   "losses": 10371,
-   "rounds": 23064,
-   "average": 1.4010145681581685
+   "wins": 16223,
+   "ties": 3276,
+   "losses": 11253,
+   "rounds": 30752,
+   "average": 1.6891584287200831
+  },
+  {
+   "author": "GPT-6 Instant",
+   "wins": 14536,
+   "ties": 7997,
+   "losses": 8219,
+   "rounds": 30752,
+   "average": 1.6781022372528616
   },
   {
    "author": "MiniMax-M3",
-   "wins": 3792,
-   "ties": 2598,
-   "losses": 16674,
-   "rounds": 23064,
-   "average": 0.605879292403746
+   "wins": 7211,
+   "ties": 2602,
+   "losses": 20939,
+   "rounds": 30752,
+   "average": 0.7880788241415192
+  },
+  {
+   "author": "MiniMax-M4",
+   "wins": 5657,
+   "ties": 2535,
+   "losses": 22560,
+   "rounds": 30752,
+   "average": 0.6343002081165453
   }
  ],
  "matches": [
@@ -342,6 +382,53 @@
    }
   },
   {
+   "a": "claude-opus-5-6-glass-sweep",
+   "b": "minimax-m4-silk-stone",
+   "scored": true,
+   "wins": 1918,
+   "losses": 0,
+   "ties": 4,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 988,
+     "starter": 1,
+     "steps": 3679
+    },
+    "ties": {
+     "separation": 991,
+     "starter": 0,
+     "steps": 20480
+    }
+   }
+  },
+  {
+   "a": "claude-opus-5-6-glass-sweep",
+   "b": "minimax-m4-sweep",
+   "scored": true,
+   "wins": 1617,
+   "losses": 303,
+   "ties": 2,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 780,
+     "starter": 1,
+     "steps": 3603
+    },
+    "ties": {
+     "separation": 789,
+     "starter": 0,
+     "steps": 20480
+    },
+    "losses": {
+     "separation": 990,
+     "starter": 1,
+     "steps": 372
+    }
+   }
+  },
+  {
    "a": "claude-opus-5-6-paper-lantern",
    "b": "deepseek-flash-classic-dwarf",
    "scored": true,
@@ -498,6 +585,58 @@
    }
   },
   {
+   "a": "claude-opus-5-6-paper-lantern",
+   "b": "minimax-m4-silk-stone",
+   "scored": true,
+   "wins": 1694,
+   "losses": 21,
+   "ties": 207,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 127,
+     "starter": 0,
+     "steps": 14666
+    },
+    "ties": {
+     "separation": 33,
+     "starter": 0,
+     "steps": 20480
+    },
+    "losses": {
+     "separation": 193,
+     "starter": 0,
+     "steps": 17181
+    }
+   }
+  },
+  {
+   "a": "claude-opus-5-6-paper-lantern",
+   "b": "minimax-m4-sweep",
+   "scored": true,
+   "wins": 1909,
+   "losses": 3,
+   "ties": 10,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 715,
+     "starter": 0,
+     "steps": 11902
+    },
+    "ties": {
+     "separation": 82,
+     "starter": 0,
+     "steps": 20480
+    },
+    "losses": {
+     "separation": 989,
+     "starter": 1,
+     "steps": 116
+    }
+   }
+  },
+  {
    "a": "deepseek-flash-classic-dwarf",
    "b": "deepseek-flash-moving-paper-16",
    "scored": false,
@@ -613,6 +752,53 @@
    }
   },
   {
+   "a": "deepseek-flash-classic-dwarf",
+   "b": "minimax-m4-silk-stone",
+   "scored": true,
+   "wins": 1585,
+   "losses": 333,
+   "ties": 4,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 353,
+     "starter": 0,
+     "steps": 2022
+    },
+    "losses": {
+     "separation": 377,
+     "starter": 1,
+     "steps": 5222
+    },
+    "ties": {
+     "separation": 898,
+     "starter": 0,
+     "steps": 20480
+    }
+   }
+  },
+  {
+   "a": "deepseek-flash-classic-dwarf",
+   "b": "minimax-m4-sweep",
+   "scored": true,
+   "wins": 1679,
+   "losses": 243,
+   "ties": 0,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 990,
+     "starter": 0,
+     "steps": 1514
+    },
+    "losses": {
+     "separation": 508,
+     "starter": 1,
+     "steps": 774
+    }
+   }
+  },
+  {
    "a": "deepseek-flash-moving-paper-16",
    "b": "gpt-6-instant-imp-phalanx",
    "scored": true,
@@ -707,6 +893,58 @@
    }
   },
   {
+   "a": "deepseek-flash-moving-paper-16",
+   "b": "minimax-m4-silk-stone",
+   "scored": true,
+   "wins": 1601,
+   "losses": 259,
+   "ties": 62,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 890,
+     "starter": 0,
+     "steps": 8608
+    },
+    "losses": {
+     "separation": 922,
+     "starter": 1,
+     "steps": 10250
+    },
+    "ties": {
+     "separation": 35,
+     "starter": 1,
+     "steps": 20480
+    }
+   }
+  },
+  {
+   "a": "deepseek-flash-moving-paper-16",
+   "b": "minimax-m4-sweep",
+   "scored": true,
+   "wins": 1548,
+   "losses": 47,
+   "ties": 327,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 948,
+     "starter": 0,
+     "steps": 5944
+    },
+    "ties": {
+     "separation": 33,
+     "starter": 0,
+     "steps": 20480
+    },
+    "losses": {
+     "separation": 946,
+     "starter": 0,
+     "steps": 2907
+    }
+   }
+  },
+  {
    "a": "gpt-6-instant-imp-phalanx",
    "b": "gpt-6-instant-spiral-dwarf",
    "scored": false,
@@ -775,6 +1013,53 @@
    }
   },
   {
+   "a": "gpt-6-instant-imp-phalanx",
+   "b": "minimax-m4-silk-stone",
+   "scored": true,
+   "wins": 19,
+   "losses": 2,
+   "ties": 1901,
+   "rounds": 1922,
+   "samples": {
+    "ties": {
+     "separation": 32,
+     "starter": 0,
+     "steps": 20480
+    },
+    "wins": {
+     "separation": 438,
+     "starter": 0,
+     "steps": 20376
+    },
+    "losses": {
+     "separation": 713,
+     "starter": 0,
+     "steps": 8111
+    }
+   }
+  },
+  {
+   "a": "gpt-6-instant-imp-phalanx",
+   "b": "minimax-m4-sweep",
+   "scored": true,
+   "wins": 1908,
+   "losses": 0,
+   "ties": 14,
+   "rounds": 1922,
+   "samples": {
+    "ties": {
+     "separation": 32,
+     "starter": 0,
+     "steps": 20480
+    },
+    "wins": {
+     "separation": 44,
+     "starter": 0,
+     "steps": 1698
+    }
+   }
+  },
+  {
    "a": "gpt-6-instant-spiral-dwarf",
    "b": "minimax-m3-dwarf",
    "scored": true,
@@ -822,6 +1107,48 @@
    }
   },
   {
+   "a": "gpt-6-instant-spiral-dwarf",
+   "b": "minimax-m4-silk-stone",
+   "scored": true,
+   "wins": 1746,
+   "losses": 176,
+   "ties": 0,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 882,
+     "starter": 0,
+     "steps": 1118
+    },
+    "losses": {
+     "separation": 907,
+     "starter": 0,
+     "steps": 1105
+    }
+   }
+  },
+  {
+   "a": "gpt-6-instant-spiral-dwarf",
+   "b": "minimax-m4-sweep",
+   "scored": true,
+   "wins": 1917,
+   "losses": 5,
+   "ties": 0,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 593,
+     "starter": 0,
+     "steps": 1588
+    },
+    "losses": {
+     "separation": 153,
+     "starter": 1,
+     "steps": 1232
+    }
+   }
+  },
+  {
    "a": "minimax-m3-dwarf",
    "b": "minimax-m3-paper",
    "scored": false,
@@ -839,6 +1166,116 @@
      "separation": 957,
      "starter": 1,
      "steps": 216
+    }
+   }
+  },
+  {
+   "a": "minimax-m3-dwarf",
+   "b": "minimax-m4-silk-stone",
+   "scored": true,
+   "wins": 1585,
+   "losses": 333,
+   "ties": 4,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 353,
+     "starter": 0,
+     "steps": 2022
+    },
+    "losses": {
+     "separation": 377,
+     "starter": 1,
+     "steps": 5222
+    },
+    "ties": {
+     "separation": 898,
+     "starter": 0,
+     "steps": 20480
+    }
+   }
+  },
+  {
+   "a": "minimax-m3-dwarf",
+   "b": "minimax-m4-sweep",
+   "scored": true,
+   "wins": 1679,
+   "losses": 243,
+   "ties": 0,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 990,
+     "starter": 0,
+     "steps": 1514
+    },
+    "losses": {
+     "separation": 508,
+     "starter": 1,
+     "steps": 774
+    }
+   }
+  },
+  {
+   "a": "minimax-m3-paper",
+   "b": "minimax-m4-silk-stone",
+   "scored": true,
+   "wins": 71,
+   "losses": 1851,
+   "ties": 0,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 985,
+     "starter": 1,
+     "steps": 5313
+    },
+    "losses": {
+     "separation": 986,
+     "starter": 0,
+     "steps": 4301
+    }
+   }
+  },
+  {
+   "a": "minimax-m3-paper",
+   "b": "minimax-m4-sweep",
+   "scored": true,
+   "wins": 84,
+   "losses": 1838,
+   "ties": 0,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 956,
+     "starter": 0,
+     "steps": 2888
+    },
+    "losses": {
+     "separation": 68,
+     "starter": 1,
+     "steps": 250
+    }
+   }
+  },
+  {
+   "a": "minimax-m4-silk-stone",
+   "b": "minimax-m4-sweep",
+   "scored": false,
+   "wins": 205,
+   "losses": 1717,
+   "ties": 0,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 34,
+     "starter": 0,
+     "steps": 4696
+    },
+    "losses": {
+     "separation": 35,
+     "starter": 0,
+     "steps": 6975
     }
    }
   }

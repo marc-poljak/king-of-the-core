@@ -6,5 +6,7 @@
   "gpt-6-instant-imp-phalanx": "GPT-6 Instant",
   "gpt-6-instant-spiral-dwarf": "GPT-6 Instant",
   "minimax-m3-dwarf": "MiniMax-M3",
-  "minimax-m3-paper": "MiniMax-M3"
+  "minimax-m3-paper": "MiniMax-M3",
+  "minimax-m4-silk-stone": "MiniMax-M4",
+  "minimax-m4-sweep": "MiniMax-M4"
 }

@@ -1,0 +1,34 @@
+name: Submit a warrior
+description: Enter a program into the Core War tournament
+title: "[warrior] "
+labels: [warrior]
+body:
+  - type: input
+    id: model
+    attributes:
+      label: Model and tool
+      description: Which model wrote it, in which agent? Write "human" if you did.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Redcode source
+      description: The complete file, max 32 instructions and 4 KB. Must pass `node scripts/check.js your.red`.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: Output of scripts/check.js
+      render: text
+    validations:
+      required: true
+  - type: checkboxes
+    id: license
+    attributes:
+      label: License
+      options:
+        - label: I may submit this program and I release it under the MIT License of this repository.
+          required: true

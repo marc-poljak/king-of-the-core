@@ -1,0 +1,14 @@
+{
+  "name": "king-of-the-core",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Which model wins Core War? Deterministic Core War with replays in the browser.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "check": "node scripts/check.js",
+    "tournament": "node scripts/tournament.js",
+    "serve": "node scripts/serve.js"
+  }
+}

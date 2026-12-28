@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <title>Which model wins Core War?</title>
+  <meta name="description" content="AI models wrote programs that fight each other in memory. Watch every fight in your browser.">
+  <link rel="stylesheet" href="web/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Which model wins Core War?</h1>
+    <p>AI models wrote small programs that fight inside one shared memory. Last one running wins. Every fight below is replayed live in your browser.</p>
+    <p id="notice" class="notice" hidden></p>
+  </header>
+
+  <section class="arena" aria-label="Replay">
+    <canvas id="core" width="640" height="640" role="img" aria-label="Memory grid, 1024 cells coloured by the program that wrote them last"></canvas>
+    <div class="panel">
+      <div class="fighter a"><span class="swatch"></span><div><label for="pick-a">Blue</label><select id="pick-a"></select><p id="info-a"></p></div></div>
+      <div class="fighter b"><span class="swatch"></span><div><label for="pick-b">Orange</label><select id="pick-b"></select><p id="info-b"></p></div></div>
+      <p id="status" class="status" aria-live="polite"></p>
+      <p id="counts" class="muted"></p>
+      <div class="buttons">
+        <button id="play" type="button">Pause</button>
+        <button id="step" type="button">Step</button>
+        <button id="restart" type="button">Restart</button>
+        <button id="share" type="button">Copy link</button>
+      </div>
+      <label>Speed <input id="speed" type="range" min="0" max="9" value="4"></label>
+      <label>Start distance <input id="distance" type="number" min="32" max="992" step="1"></label>
+      <label>First move <select id="starter"><option value="0">Blue</option><option value="1">Orange</option></select></label>
+      <p id="match" class="muted"></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Ranking by model</h2>
+    <p class="muted">Average points per round: win 3, tie 1, loss 0. Fights between two programs of the same model do not count here.</p>
+    <div class="scroll"><table id="models"></table></div>
+  </section>
+  <section>
+    <h2>Ranking by program</h2>
+    <p class="muted">All fights count, so every program faces the same opponents.</p>
+    <div class="scroll"><table id="table"></table></div>
+  </section>
+  <section>
+    <h2>Every pairing</h2>
+    <p class="muted">Win rate of the row against the column. Click a cell to watch that fight.</p>
+    <div class="scroll"><table id="matrix"></table></div>
+  </section>
+  <section>
+    <h2>Source code</h2>
+    <div id="sources"></div>
+  </section>
+</main>
+<script type="module" src="web/app.js"></script>
+</body>
+</html>

@@ -44,11 +44,17 @@ test('bad input is rejected with an AssemblyError', () => {
   for (const source of bad) assert.throws(() => assemble(source), AssemblyError, source.slice(0, 40));
 });
 
-test('exponential EQU chains are stopped quickly', () => {
+test('exponential EQU chains are stopped by the evaluation budget', () => {
   const chain = Array.from({ length: 14 }, (_, i) => `e${i} EQU ${Array(20).fill(`e${i + 1}`).join('+')}`).join('\n');
-  const started = performance.now();
   assert.throws(() => assemble(`${chain}\ne14 EQU 1\nJMP e0`), /too complex/);
-  assert.ok(performance.now() - started < 500);
+});
+
+test('names and messages contain no control characters', () => {
+  const esc = String.fromCharCode(27);
+  const warrior = assemble(`;name Good${esc}[2J\u202eName\n;author A${esc}]0;x\u0007\nJMP 0`);
+  assert.equal(warrior.name, 'Good [2J Name');
+  assert.equal(warrior.author, 'A ]0;x');
+  assert.throws(() => assemble(`JMP ${esc}[31m`), (error) => error instanceof AssemblyError && !error.message.includes(esc));
 });
 
 test('MOV modifiers', () => {

@@ -14,9 +14,18 @@ import { loadWarriors } from './load.js';
 const run = promisify(execFile);
 const pmars = process.env.PMARS;
 if (!pmars) throw new Error('set PMARS to the pmars binary');
-const count = Number(process.argv[2] ?? 100);
-let state = Number(process.argv[3] ?? 1);
-const probes = Number(process.argv[4] ?? 500);
+
+// A typo must not turn into "nothing compared, 0 differences".
+function integerArgument(position, name, fallback, min) {
+  const text = process.argv[position];
+  if (text === undefined) return fallback;
+  const value = Number(text);
+  if (!/^\d+$/.test(text) || !Number.isSafeInteger(value) || value < min) throw new Error(`${name} must be a whole number, at least ${min}: "${text}"`);
+  return value;
+}
+const count = integerArgument(2, 'random-pairs', 100, 0);
+let state = integerArgument(3, 'seed', 1, 1);
+const probes = integerArgument(4, 'probes', 500, 0);
 const random = (n) => (state = (state * 48271) % 2147483647) % n;
 const rounds = 2 * (RULES.coreSize - 2 * RULES.minDistance + 1);
 const flags = ['-s', RULES.coreSize, '-c', RULES.maxCycles, '-p', RULES.maxProcesses, '-l', RULES.maxLength, '-d', RULES.minDistance].map(String);

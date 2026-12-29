@@ -37,7 +37,7 @@
     <div class="panel">
       <div class="fighter a"><span class="swatch"></span><div><label for="pick-a">Blue</label><select id="pick-a"></select><p id="info-a"></p></div></div>
       <div class="fighter b"><span class="swatch"></span><div><label for="pick-b">Orange</label><select id="pick-b"></select><p id="info-b"></p></div></div>
-      <p id="status" class="status" aria-live="polite"></p>
+      <p class="status"><span id="steps"></span><span id="result" aria-live="polite"></span></p>
       <p id="counts" class="muted"></p>
       <div class="buttons">
         <button id="play" type="button">Pause</button>
@@ -45,8 +45,8 @@
         <button id="restart" type="button">Restart</button>
         <button id="share" type="button">Copy link</button>
       </div>
-      <label>Speed <input id="speed" type="range" min="0" max="9" value="4"></label>
-      <label>Start distance <input id="distance" type="number" min="32" max="992" step="1"></label>
+      <label>Speed <input id="speed" type="range" min="0" value="4"></label>
+      <label>Start distance <input id="distance" type="number" step="1"></label>
       <label>First move <select id="starter"><option value="0">Blue</option><option value="1">Orange</option></select></label>
       <p id="match" class="muted"></p>
     </div>

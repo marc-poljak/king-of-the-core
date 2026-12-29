@@ -5,12 +5,13 @@ import { readFile } from 'node:fs/promises';
 import { assemble } from '../src/assembler.js';
 import { RULES } from '../src/config.js';
 import { Mars } from '../src/mars.js';
+import { ACTIVE, BACKGROUND, COLORS, COLUMNS } from '../web/theme.js';
 
 // Keep in sync with the link in README.md.
 const FIGHT = { a: 'claude-opus-5-6-paper-lantern', b: 'deepseek-flash-classic-dwarf', separation: 832, starter: 0 };
 const FONTS = { bold: '/System/Library/Fonts/Supplemental/Arial Bold.ttf', regular: '/System/Library/Fonts/Supplemental/Arial.ttf' };
-const COLUMNS = 32;
-const COLORS = { background: [16, 17, 20], owner: [[35, 38, 43], [47, 111, 214], [217, 102, 10]], active: [null, [214, 230, 255], [255, 233, 201]] };
+const rgb = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
+const RGB = { background: rgb(BACKGROUND), owner: COLORS.map(rgb), active: ACTIVE.map(rgb) };
 const FPS = 10;
 const FRAMES = 100;
 const HOLD = 20; // repeats of the last frame, so the result can be read
@@ -27,12 +28,12 @@ function start() {
 function draw(mars, cell, gap) {
   const size = COLUMNS * cell;
   const image = Buffer.alloc(size * size * 3);
-  const colors = Array.from(mars.owner, (owner) => COLORS.owner[owner]);
-  for (const w of [0, 1]) for (const address of mars.processes(w)) colors[address] = COLORS.active[w + 1];
+  const colors = Array.from(mars.owner, (owner) => RGB.owner[owner]);
+  for (const w of [0, 1]) for (const address of mars.processes(w)) colors[address] = RGB.active[w + 1];
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const inside = x % cell >= gap && x % cell < cell - gap && y % cell >= gap && y % cell < cell - gap;
-      const color = inside ? colors[Math.floor(y / cell) * COLUMNS + Math.floor(x / cell)] : COLORS.background;
+      const color = inside ? colors[Math.floor(y / cell) * COLUMNS + Math.floor(x / cell)] : RGB.background;
       image.set(color, (y * size + x) * 3);
     }
   }
@@ -67,7 +68,7 @@ const still = start();
 while (still.steps < total.steps * 0.62) still.step();
 const picture = draw(still, 17, 1);
 const text = (font, points, color, y, value) => ['-font', font, '-pointsize', String(points), '-fill', color, '-interline-spacing', '6', '-annotate', `+56+${y}`, value];
-run('magick', ['-size', '1280x640', 'xc:#101114',
+run('magick', ['-size', '1280x640', `xc:${BACKGROUND}`,
   '(', '-size', `${picture.size}x${picture.size}`, '-depth', '8', 'rgb:-', ')', '-geometry', '+680+48', '-composite',
   '-gravity', 'NorthWest',
   ...text(FONTS.bold, 76, '#ffffff', 96, 'Which AI model\nwins Core War?'),

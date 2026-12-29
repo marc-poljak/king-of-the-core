@@ -104,8 +104,8 @@ test('a missing, broken or inconsistent authors.json gives a clear message', (t)
     assert.equal(status, 1);
     assert.match(stderr, message);
   };
-  fails(null, /^Invalid: .*authors\.json is missing$/m);
-  fails('{ "one": ', /^Invalid: cannot read .*authors\.json/m);
+  fails(null, /^Error: .*authors\.json is missing$/m);
+  fails('{ "one": ', /^Error: cannot read .*authors\.json/m);
   fails('[]', /must contain one object/);
   for (const author of ['', ' ', 'Model A ', 7, null]) fails(JSON.stringify({ one: author, two: 'B' }), /author of "one" must be text/);
   fails(JSON.stringify({ one: 'Model A', two: 'model-a' }), /look like the same model/);
@@ -128,6 +128,25 @@ test('the round linked in the README ends as described', () => {
   mars.load([program('a'), program('b')], Number(link.get('d')), Number(link.get('s')));
   assert.equal(mars.run(), 0);
   assert.match(readme, new RegExp(`after ${mars.steps} steps`));
+});
+
+test('check.js calls only the checked program invalid', (t) => {
+  const file = path.join(tempDir(t), 'broken.red');
+  writeFileSync(file, 'MOV');
+  const invalid = node('check.js', file);
+  assert.equal(invalid.status, 1);
+  assert.match(invalid.stderr, /^Invalid: line 1: MOV needs an operand$/m);
+  const missing = node('check.js', `${file}.gone`);
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /^Error: ENOENT/);
+});
+
+test('compare-pmars.js rejects arguments that are not whole numbers', () => {
+  for (const args of [['ten'], ['10', '0'], ['10', '1', '-5'], ['1.5'], ['']]) {
+    const { status, stderr } = spawnSync(process.execPath, [path.join(root, 'scripts/compare-pmars.js'), ...args], { encoding: 'utf8', env: { ...process.env, PMARS: 'unused' } });
+    assert.equal(status, 1, args.join(' '));
+    assert.match(stderr, /must be a whole number/, args.join(' '));
+  }
 });
 
 test('check.js skips the checked file itself', () => {

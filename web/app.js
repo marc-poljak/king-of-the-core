@@ -2,12 +2,11 @@
 import { assemble } from '../src/assembler.js';
 import { RULES } from '../src/config.js';
 import { Mars } from '../src/mars.js';
+import { clampSeparation, defaultRound, findMatch, indexMatches, MAX_SEPARATION, MIN_SEPARATION, parseLink } from './replay.js';
+import { ACTIVE, COLORS, COLUMNS } from './theme.js';
 
 const $ = (id) => document.getElementById(id);
-const COLUMNS = 32;
 const CELL = 640 / COLUMNS;
-const COLORS = ['#23262b', '#2f6fd6', '#d9660a'];
-const ACTIVE = ['', '#d6e6ff', '#ffe9c9'];
 const SPEEDS = [1, 2, 4, 8, 16, 32, 64, 160, 400, 1000]; // instructions per frame
 
 const LEAGUES = {
@@ -26,13 +25,21 @@ async function load({ file }) {
   if (!response.ok) throw new Error(`${file}: HTTP ${response.status}`);
   return response.json();
 }
-const results = Object.fromEntries(await Promise.all(Object.entries(LEAGUES).map(async ([key, league]) => [key, await load(league)])).catch((error) => {
-  $('status').textContent = `Could not load the results (${error.message}).`;
-  throw error;
-}));
+async function loadAll() {
+  const keys = Object.keys(LEAGUES);
+  try {
+    const files = await Promise.all(keys.map((key) => load(LEAGUES[key])));
+    return Object.fromEntries(keys.map((key, i) => [key, files[i]]));
+  } catch (error) {
+    $('result').textContent = `Could not load the results (${error.message}).`;
+    throw error;
+  }
+}
+const results = await loadAll();
 let league; // 'models' or 'arena'
 let data;
 let byId;
+let matchIndex;
 const mars = new Mars();
 const context = $('core').getContext('2d');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -43,25 +50,7 @@ function element(tag, text, props = {}) {
   return Object.assign(document.createElement(tag), text === undefined ? {} : { textContent: text }, props);
 }
 
-function findMatch(a, b) {
-  const match = data.matches.find((m) => (m.a === a && m.b === b) || (m.a === b && m.b === a));
-  if (!match) return null;
-  if (match.a === a) return match;
-  // Same match seen from the other side: swap results and mirror the start position.
-  const flip = (s) => s && { separation: RULES.coreSize - s.separation, starter: 1 - s.starter, steps: s.steps };
-  const { wins, losses, ties } = match.samples;
-  return { ...match, wins: match.losses, losses: match.wins, samples: { wins: flip(losses), losses: flip(wins), ties: flip(ties) } };
-}
-
-// Default replay: a round that shows the more frequent decided outcome.
-// With equally many wins and losses it shows a win of the first program.
-function defaultRound(a, b) {
-  const match = findMatch(a, b);
-  const sample = match && (match.wins >= match.losses ? match.samples.wins ?? match.samples.losses : match.samples.losses ?? match.samples.wins);
-  return sample ?? match?.samples.ties ?? { separation: 512, starter: 0 };
-}
-
-function open(a, b, round = defaultRound(a, b)) {
+function open(a, b, round = defaultRound(findMatch(matchIndex, a, b))) {
   state = { a, b, d: round.separation, s: round.starter };
   history.replaceState(null, '', `#${new URLSearchParams(league === 'arena' ? { l: league, ...state } : state)}`);
   $('pick-a').value = a;
@@ -72,10 +61,9 @@ function open(a, b, round = defaultRound(a, b)) {
     const w = byId.get(id);
     $(`info-${side}`).textContent = `${w.author}. ${w.strategy}`;
   }
-  const match = findMatch(a, b);
-  const percent = (n) => `${((100 * n) / match.rounds).toFixed(1)}%`;
+  const match = findMatch(matchIndex, a, b);
   $('match').textContent = match
-    ? `Over all ${match.rounds} rounds: ${byId.get(a).name} wins ${percent(match.wins)}, ties ${percent(match.ties)}, ${byId.get(b).name} wins ${percent(match.losses)}.`
+    ? `Over all ${match.rounds} rounds: ${byId.get(a).name} wins ${share(match.wins, match.rounds)}, ties ${share(match.ties, match.rounds)}, ${byId.get(b).name} wins ${share(match.losses, match.rounds)}.`
     : 'A program against itself is not part of the tournament.';
   restart();
 }
@@ -91,11 +79,18 @@ function setPlaying(value) {
   $('play').textContent = playing ? 'Pause' : 'Play';
 }
 
+function resultText() {
+  if (mars.winner < 0) return `Tie after ${mars.steps} steps`;
+  const winner = [state.a, state.b][mars.winner];
+  return `${byId.get(winner).name} wins after ${mars.steps} steps`;
+}
+
 function draw() {
   for (let i = 0; i < RULES.coreSize; i++) paint(i, COLORS[mars.owner[i]]);
   for (const w of [0, 1]) for (const address of mars.processes(w)) paint(address, ACTIVE[w + 1]);
-  const names = [state.a, state.b].map((id) => byId.get(id).name);
-  $('status').textContent = !mars.done ? `Step ${mars.steps}` : mars.winner < 0 ? `Tie after ${mars.steps} steps` : `${names[mars.winner]} wins after ${mars.steps} steps`;
+  // Only #result is a live region. Screen readers would otherwise announce every frame.
+  $('steps').textContent = mars.done ? '' : `Step ${mars.steps}`;
+  $('result').textContent = mars.done ? resultText() : '';
   $('counts').textContent = `Processes: blue ${mars.counts[0]}, orange ${mars.counts[1]}`;
 }
 
@@ -116,16 +111,10 @@ function frame() {
 }
 
 function readHash() {
-  const params = new URLSearchParams(location.hash.slice(1));
-  const changed = useLeague(params.get('l') === 'arena' ? 'arena' : 'models');
-  const [a, b] = [params.get('a'), params.get('b')];
-  if (!byId.has(a) || !byId.has(b)) {
-    if (changed) openDefault();
-    return;
-  }
-  const separation = Number(params.get('d'));
-  const valid = params.has('d') && Number.isInteger(separation) && separation >= RULES.minDistance && separation <= RULES.coreSize - RULES.minDistance;
-  open(a, b, valid ? { separation, starter: params.get('s') === '1' ? 1 : 0 } : undefined);
+  const link = parseLink(location.hash.slice(1));
+  const changed = useLeague(link.league);
+  if (byId.has(link.a) && byId.has(link.b)) open(link.a, link.b, link.round);
+  else if (changed) openDefault();
 }
 
 const openDefault = () => open(data.table[0].id, data.table[1].id);
@@ -152,24 +141,30 @@ const share = (n, total) => `${((100 * n) / total).toFixed(1)}%`;
 // A model without fights against other models has no score yet.
 const scoreCells = (row) => !row.rounds ? ['–', '–', '–', '–'] : [row.average.toFixed(2), share(row.wins, row.rounds), share(row.ties, row.rounds), share(row.losses, row.rounds)];
 
-// Shows one of the two rankings. Returns false if it is already on screen.
-function useLeague(next) {
-  if (next === league) return false;
-  league = next;
-  data = results[league];
-  byId = new Map(data.warriors.map((w) => [w.id, { ...w, program: assemble(w.source) }]));
-  const arena = league === 'arena';
+const label = (w) => `${w.name} (${w.author})`;
+
+function noticeText() {
+  if (data.warriors.every((w) => w.author === 'reference')) return 'Preview with classic reference programs. No AI model has competed yet.';
+  if (league === 'arena' && !data.warriors.some((w) => w.submitted)) return 'No submissions yet. Be the first to beat these programs.';
+  return '';
+}
+
+function renderHeader() {
   for (const key of Object.keys(LEAGUES)) $(`show-${key}`).setAttribute('aria-pressed', String(key === league));
   $('about').textContent = LEAGUES[league].about;
-  $('model-ranking').hidden = arena;
-
-  let notice = '';
-  if (data.warriors.every((w) => w.author === 'reference')) notice = 'Preview with classic reference programs. No AI model has competed yet.';
-  else if (arena && !data.warriors.some((w) => w.submitted)) notice = 'No submissions yet. Be the first to beat these programs.';
+  const notice = noticeText();
   $('notice').textContent = notice;
   $('notice').hidden = !notice;
+}
 
-  if (!arena) fillTable($('models'), ['Model', 'Points', 'Win', 'Tie', 'Loss'], data.models.map((row) => [row.author, ...scoreCells(row)]));
+// The arena has no ranking by model.
+function renderModelRanking() {
+  $('model-ranking').hidden = !data.models;
+  if (data.models) fillTable($('models'), ['Model', 'Points', 'Win', 'Tie', 'Loss'], data.models.map((row) => [row.author, ...scoreCells(row)]));
+}
+
+function renderProgramRanking() {
+  const arena = league === 'arena';
   fillTable(
     $('table'),
     ['Program', arena ? 'Author' : 'Model', ...(arena ? ['Entry'] : []), 'Points', 'Win', 'Tie', 'Loss'],
@@ -178,22 +173,51 @@ function useLeague(next) {
       return [w.name, w.author, ...(arena ? [w.submitted ? 'submission' : 'model comparison'] : []), ...scoreCells(row)];
     }),
   );
-  const order = data.table.map((row) => row.id);
-  fillTable($('matrix'), ['', ...order.map((id) => byId.get(id).name)], order.map((a) => [byId.get(a).name, ...order.map((b) => {
-    if (a === b) return '–';
-    const match = findMatch(a, b);
-    const button = element('button', share(match.wins, match.rounds), { type: 'button', title: `Watch ${byId.get(a).name} vs ${byId.get(b).name}` });
-    button.addEventListener('click', () => { open(a, b); $('core').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' }); });
-    return button;
-  })]));
-  const label = (w) => `${w.name} (${w.author})`;
+}
+
+function matchButton(a, b) {
+  const match = findMatch(matchIndex, a, b);
+  const button = element('button', share(match.wins, match.rounds), { type: 'button', title: `Watch ${byId.get(a).name} vs ${byId.get(b).name}` });
+  button.addEventListener('click', () => {
+    open(a, b);
+    $('core').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
+  });
+  return button;
+}
+
+function renderMatrix(order) {
+  const name = (id) => byId.get(id).name;
+  fillTable($('matrix'), ['', ...order.map(name)], order.map((a) => [name(a), ...order.map((b) => (a === b ? '–' : matchButton(a, b)))]));
+}
+
+function renderPickers(order) {
   for (const pick of ['pick-a', 'pick-b']) $(pick).replaceChildren(...order.map((id) => element('option', label(byId.get(id)), { value: id })));
+}
+
+function renderSources(order) {
   $('sources').replaceChildren(...order.map((id) => {
     const w = byId.get(id);
     const details = element('details');
     details.append(element('summary', `${w.name} (${w.author}, ${w.length} instructions)`), element('pre', w.source));
     return details;
   }));
+}
+
+// Shows one of the two rankings. Returns false if it is already on screen.
+function useLeague(next) {
+  if (next === league) return false;
+  league = next;
+  data = results[league];
+  byId = new Map(data.warriors.map((w) => [w.id, { ...w, program: assemble(w.source) }]));
+  matchIndex = indexMatches(data.matches);
+
+  const order = data.table.map((row) => row.id);
+  renderHeader();
+  renderModelRanking();
+  renderProgramRanking();
+  renderMatrix(order);
+  renderPickers(order);
+  renderSources(order);
   return true;
 }
 
@@ -205,8 +229,7 @@ for (const key of Object.keys(LEAGUES)) $(`show-${key}`).addEventListener('click
 });
 for (const id of ['pick-a', 'pick-b']) $(id).addEventListener('change', () => open($('pick-a').value, $('pick-b').value));
 $('distance').addEventListener('change', () => {
-  const wanted = Math.round(Number($('distance').value)) || RULES.minDistance;
-  open(state.a, state.b, { separation: Math.min(RULES.coreSize - RULES.minDistance, Math.max(RULES.minDistance, wanted)), starter: state.s });
+  open(state.a, state.b, { separation: clampSeparation($('distance').value), starter: state.s });
 });
 $('starter').addEventListener('change', () => open(state.a, state.b, { separation: state.d, starter: Number($('starter').value) }));
 $('play').addEventListener('click', () => {
@@ -225,6 +248,9 @@ $('share').addEventListener('click', async () => {
   }
   setTimeout(() => { $('share').textContent = 'Copy link'; }, 1500);
 });
+$('speed').max = SPEEDS.length - 1;
+$('distance').min = MIN_SEPARATION;
+$('distance').max = MAX_SEPARATION;
 addEventListener('hashchange', readHash);
 readHash();
 requestAnimationFrame(frame);

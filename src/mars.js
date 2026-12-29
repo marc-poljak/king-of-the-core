@@ -1,13 +1,12 @@
 // MARS: executes two warriors in one core, following the ICWS'94 draft
 // (in-register evaluation) as implemented by pMARS. No I/O, fixed-size arrays, bounded cycles.
 import { RULES } from './config.js';
+import { codesOf, MODES, MODIFIERS, OPCODES } from './redcode.js';
 
-// Must match the order in assembler.js.
-const [DAT, MOV, ADD, SUB, MUL, DIV, MOD, JMP, JMZ, JMN, DJN, SEQ, SNE, SLT, SPL] = Array.from({ length: 15 }, (_, i) => i);
-const [mA, mB, mAB, mBA, mF, mX, mI] = Array.from({ length: 7 }, (_, i) => i);
-const IMMEDIATE = 0;
-const DIRECT = 1;
+const { DAT, MOV, ADD, SUB, MUL, DIV, MOD, JMP, JMZ, JMN, DJN, SEQ, SNE, SLT, SPL } = codesOf(OPCODES);
+const { A: mA, B: mB, AB: mAB, BA: mBA, F: mF, X: mX, I: mI } = codesOf(MODIFIERS);
 // Indirect modes: * @ { < } >  (even index: via A-field, odd index: via B-field)
+const { '#': IMMEDIATE, $: DIRECT, '{': PRE_DECREMENT_A, '<': PRE_DECREMENT_B, '}': POST_INCREMENT_A, '>': POST_INCREMENT_B } = codesOf(MODES);
 
 export class Mars {
   constructor(rules = RULES) {
@@ -106,9 +105,9 @@ export class Mars {
       if (iam !== DIRECT) {
         const field = iam & 1 ? b : a;
         const via = pa;
-        if (iam === 4 || iam === 5) { field[via] = (field[via] + n - 1) % n; owner[via] = me; }
+        if (iam === PRE_DECREMENT_A || iam === PRE_DECREMENT_B) { field[via] = (field[via] + n - 1) % n; owner[via] = me; }
         pa = (via + field[via]) % n;
-        if (iam >= 6) post = via;
+        if (iam === POST_INCREMENT_A || iam === POST_INCREMENT_B) post = via;
       }
     }
     const aop = op[pa], amod = mod[pa], aam = am[pa], abm = bm[pa], aa = a[pa], ab = b[pa];
@@ -126,9 +125,9 @@ export class Mars {
       if (ibm !== DIRECT) {
         const field = ibm & 1 ? b : a;
         const via = pb;
-        if (ibm === 4 || ibm === 5) { field[via] = (field[via] + n - 1) % n; owner[via] = me; }
+        if (ibm === PRE_DECREMENT_A || ibm === PRE_DECREMENT_B) { field[via] = (field[via] + n - 1) % n; owner[via] = me; }
         pb = (via + field[via]) % n;
-        if (ibm >= 6) post = via;
+        if (ibm === POST_INCREMENT_A || ibm === POST_INCREMENT_B) post = via;
       }
     }
     const bop = op[pb], bmod = mod[pb], bam = am[pb], bbm = bm[pb];

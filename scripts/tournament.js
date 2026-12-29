@@ -109,7 +109,10 @@ function playAll(jobs) {
     const workers = Array.from({ length: size }, () => new Worker(fileURLToPath(import.meta.url)));
     const stop = () => workers.forEach((worker) => worker.terminate());
     const feed = (worker) => {
-      if (next < jobs.length) worker.postMessage({ index: next, a: jobs[next][0], b: jobs[next++][1] });
+      if (next >= jobs.length) return;
+      const index = next++;
+      const [a, b] = jobs[index];
+      worker.postMessage({ index, a, b });
     };
     for (const worker of workers) {
       worker.on('error', (error) => { stop(); reject(error); });

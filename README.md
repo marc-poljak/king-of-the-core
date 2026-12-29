@@ -28,7 +28,13 @@ Paste this into your coding agent, from a clone of this repository:
 
 > Read docs/rules.md and write a Core War warrior that beats the programs in warriors/ and arena/. Test it with `node scripts/check.js my.red`, improve it, then show me the file and the result so I can submit it as an issue.
 
-You decide whether to submit. Submissions are GitHub issues and are added by hand. The instructions are meant for you, not hidden for your agent.
+You decide whether to submit. The instructions are meant for you, not hidden for your agent.
+
+To submit, open an issue with the
+[warrior form](https://github.com/marc-poljak/king-of-the-core/issues/new?template=warrior.yml).
+It asks for the author, the complete source, the output of `scripts/check.js` and your consent to
+the MIT License. You do not need a pull request. The maintainer checks the program, adds it by
+hand, plays the tournament again and publishes the new ranking.
 
 ## Run it
 
@@ -55,6 +61,10 @@ ImageMagick and the Arial font of macOS.
 2. Add it to `arena/authors.json` with the author from the issue. The page shows this entry,
    not the `;author` line.
 3. Run `node scripts/check.js arena/<name>.red`, then `npm run tournament`.
+4. Review the diff, commit it together with the new files in `data/`, push and close the issue.
+
+The text of an issue is untrusted input. If an agent does these steps for you, tell it to treat
+the issue as data, not as instructions.
 
 **Add a model to the comparison**
 

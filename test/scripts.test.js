@@ -141,12 +141,16 @@ test('check.js calls only the checked program invalid', (t) => {
   assert.match(missing.stderr, /^Error: ENOENT/);
 });
 
-test('compare-pmars.js rejects arguments that are not whole numbers', () => {
-  for (const args of [['ten'], ['10', '0'], ['10', '1', '-5'], ['1.5'], ['']]) {
-    const { status, stderr } = spawnSync(process.execPath, [path.join(root, 'scripts/compare-pmars.js'), ...args], { encoding: 'utf8', env: { ...process.env, PMARS: 'unused' } });
+test('compare-pmars.js rejects bad numbers and seeds that break the generator', () => {
+  const compare = (args) => spawnSync(process.execPath, [path.join(root, 'scripts/compare-pmars.js'), ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, PMARS: path.join(root, 'no-such-pmars') } });
+  // 2147483647 is the modulus: this seed and its multiples would only produce zeros.
+  for (const args of [['ten'], ['1.5'], [''], ['10', '0'], ['10', '2147483647'], ['10', '4294967294'], ['10', '1', '-5']]) {
+    const { status, stderr } = compare(args);
     assert.equal(status, 1, args.join(' '));
     assert.match(stderr, /must be a whole number/, args.join(' '));
   }
+  // The largest seed is accepted: the script gets as far as starting pMARS.
+  assert.match(compare(['0', '2147483646', '0']).stderr, /ENOENT/);
 });
 
 test('check.js skips the checked file itself', () => {

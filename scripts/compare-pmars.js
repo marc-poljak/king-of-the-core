@@ -16,17 +16,21 @@ const pmars = process.env.PMARS;
 if (!pmars) throw new Error('set PMARS to the pmars binary');
 
 // A typo must not turn into "nothing compared, 0 differences".
-function integerArgument(position, name, fallback, min) {
+function integerArgument(position, name, fallback, min, max = Number.MAX_SAFE_INTEGER) {
   const text = process.argv[position];
   if (text === undefined) return fallback;
   const value = Number(text);
-  if (!/^\d+$/.test(text) || !Number.isSafeInteger(value) || value < min) throw new Error(`${name} must be a whole number, at least ${min}: "${text}"`);
+  if (!/^\d+$/.test(text) || value < min || value > max) throw new Error(`${name} must be a whole number from ${min} to ${max}: "${text}"`);
   return value;
 }
 const count = integerArgument(2, 'random-pairs', 100, 0);
-let state = integerArgument(3, 'seed', 1, 1);
 const probes = integerArgument(4, 'probes', 500, 0);
-const random = (n) => (state = (state * 48271) % 2147483647) % n;
+
+// Lehmer generator. A state of 0 (any multiple of the modulus) would stay 0 forever, and a
+// larger state would lose precision in the product. So the seed must be 1 to modulus - 1.
+const MODULUS = 2147483647;
+let state = integerArgument(3, 'seed', 1, 1, MODULUS - 1);
+const random = (n) => (state = (state * 48271) % MODULUS) % n;
 const rounds = 2 * (RULES.coreSize - 2 * RULES.minDistance + 1);
 const flags = ['-s', RULES.coreSize, '-c', RULES.maxCycles, '-p', RULES.maxProcesses, '-l', RULES.maxLength, '-d', RULES.minDistance].map(String);
 const dir = await mkdtemp(path.join(tmpdir(), 'cmp-'));

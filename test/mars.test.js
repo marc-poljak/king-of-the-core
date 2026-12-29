@@ -49,6 +49,18 @@ test('exponential EQU chains are stopped by the evaluation budget', () => {
   assert.throws(() => assemble(`${chain}\ne14 EQU 1\nJMP e0`), /too complex/);
 });
 
+test('the evaluation budget is exact and shared by the whole program', () => {
+  // Counts work instead of time. Evaluations of `JMP y`: operand 1, y 1, 40 times x with its
+  // 48 e (1 + 48 each), the extra e, and 1 for the empty B operand.
+  const terms = (name, n) => Array(n).fill(name).join('+');
+  const program = (extra, jumps = 1) => `e EQU 1\nx EQU ${terms('e', 48)}\ny EQU ${terms('x', 40)}+${terms('e', extra)}\n${'JMP y\n'.repeat(jumps)}`;
+  const evaluations = (extra) => 1 + 1 + 40 * (1 + 48) + extra + 1;
+  assert.equal(evaluations(37), 2000);
+  assert.equal(assemble(program(37)).code[0].a, (40 * 48 + 37) % RULES.coreSize);
+  assert.throws(() => assemble(program(38)), /too complex/);
+  assert.throws(() => assemble(program(37, 2)), /line 5: expressions too complex/);
+});
+
 test('names and messages contain no control characters', () => {
   const esc = String.fromCharCode(27);
   const warrior = assemble(`;name Good${esc}[2J\u202eName\n;author A${esc}]0;x\u0007\nJMP 0`);

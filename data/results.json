@@ -41,6 +41,22 @@
    "source": ";name Moving Paper 16\n;author DeepSeek V4.1 Flash 1214\n;strategy Self-copying replicator that moves forward in 16-cell blocks, overwriting the core with executable code and DAT padding.\n        ORG   start\nstart   MOV.AB #1015, src\n        MOV.AB #6, dst\n        MOV.AB #4, count\nloop    MOV.I  >src, >dst\n        MOV.I  >src, >dst\n        MOV.I  >src, >dst\n        MOV.I  >src, >dst\n        DJN.B  loop, count\n        JMP    $8\nsrc     DAT.F  $0, $0\ndst     DAT.F  $0, $0\ncount   DAT.F  $0, $0\n        DAT.F  $0, $0\n        DAT.F  $0, $0\n        DAT.F  $0, $0\n        DAT.F  $0, $0\n        END\n"
   },
   {
+   "id": "gpt-6-3-astra-medium-night-watch",
+   "name": "Night Watch",
+   "author": "GPT-6.3 Astra Medium",
+   "strategy": "Scan paired locations, carpet the enemy with SPL bombs, then sweep the core with DAT bombs.",
+   "length": 16,
+   "source": ";name Night Watch\n;author GPT-6\n;strategy Scan paired locations, carpet the enemy with SPL bombs, then sweep the core with DAT bombs.\n        ORG start\ngate    DAT.F $8, $12\nkill    DAT.F #1, #7\nstun    SPL.B #1, $7\nclear   MOV.I *gate, >gate\n        MOV.I *gate, >gate\n        DJN.F $clear, <gate-8\n        JMP.B $clear, $0\nstride  DAT.F #24, #24\nstart   ADD.F $stride, $gate\n        SNE.I *gate, @gate\n        DJN.B $start, #127\n        SLT.AB #20, $gate\n        JMP.B $start, $0\n        MOV.A #2, $gate\n        SUB.AB #14, $gate\n        JMP.B $stun, $0\n        END start\n"
+  },
+  {
+   "id": "gpt-6-3-astra-medium-wildfire",
+   "name": "Wildfire",
+   "author": "GPT-6.3 Astra Medium",
+   "strategy": "Multiply into eight-process colonies that replicate in two directions and scatter three streams of lethal bombs.",
+   "length": 11,
+   "source": ";name Wildfire\n;author GPT-6\n;strategy Multiply into eight-process colonies that replicate in two directions and scatter three streams of lethal bombs.\n        ORG start\nstart   SPL.B $1, $0\n        SPL.B $1, $0\n        SPL.B $1, $0\nsilk    SPL.B @0, $137\n        MOV.I }silk, >silk\n        MOV.I $bomb, }bomb\n        MOV.I $bomb, >bomb\n        MOV.I $bomb, <67\n        MOV.I {silk, <hop\nhop     JMP.B @0, $375\nbomb    DAT.F $-33, $303\n        END start\n"
+  },
+  {
    "id": "gpt-6-instant-imp-phalanx",
    "name": "Imp Phalanx",
    "author": "GPT-6 Instant",
@@ -92,125 +108,149 @@
  "table": [
   {
    "id": "claude-opus-5-6-paper-lantern",
-   "wins": 14095,
-   "ties": 2676,
-   "losses": 527,
-   "rounds": 17298,
-   "average": 2.599202219909816
+   "wins": 15616,
+   "ties": 4226,
+   "losses": 1300,
+   "rounds": 21142,
+   "average": 2.415760098382367
+  },
+  {
+   "id": "gpt-6-3-astra-medium-wildfire",
+   "wins": 15307,
+   "ties": 3745,
+   "losses": 2090,
+   "rounds": 21142,
+   "average": 2.3491628038974555
+  },
+  {
+   "id": "gpt-6-3-astra-medium-night-watch",
+   "wins": 15557,
+   "ties": 955,
+   "losses": 4630,
+   "rounds": 21142,
+   "average": 2.2526724056380663
   },
   {
    "id": "claude-opus-5-6-glass-sweep",
-   "wins": 11238,
-   "ties": 598,
-   "losses": 5462,
-   "rounds": 17298,
-   "average": 1.9835819169846225
+   "wins": 12652,
+   "ties": 858,
+   "losses": 7632,
+   "rounds": 21142,
+   "average": 1.8358717245293728
   },
   {
    "id": "gpt-6-instant-imp-phalanx",
-   "wins": 7426,
-   "ties": 7866,
-   "losses": 2006,
-   "rounds": 17298,
-   "average": 1.7426292056885189
-  },
-  {
-   "id": "deepseek-flash-moving-paper-16",
-   "wins": 9485,
-   "ties": 702,
-   "losses": 7111,
-   "rounds": 17298,
-   "average": 1.685570586194936
+   "wins": 7432,
+   "ties": 9782,
+   "losses": 3928,
+   "rounds": 21142,
+   "average": 1.5172642134140573
   },
   {
    "id": "deepseek-flash-classic-dwarf",
-   "wins": 8660,
-   "ties": 2574,
-   "losses": 6064,
-   "rounds": 17298,
-   "average": 1.65071106486299
+   "wins": 9325,
+   "ties": 2713,
+   "losses": 9104,
+   "rounds": 21142,
+   "average": 1.4515183047961404
   },
   {
    "id": "minimax-m3-dwarf",
-   "wins": 8660,
-   "ties": 2574,
-   "losses": 6064,
-   "rounds": 17298,
-   "average": 1.65071106486299
+   "wins": 9325,
+   "ties": 2713,
+   "losses": 9104,
+   "rounds": 21142,
+   "average": 1.4515183047961404
+  },
+  {
+   "id": "deepseek-flash-moving-paper-16",
+   "wins": 9736,
+   "ties": 717,
+   "losses": 10689,
+   "rounds": 21142,
+   "average": 1.4154290038785355
   },
   {
    "id": "gpt-6-instant-spiral-dwarf",
-   "wins": 9024,
-   "ties": 147,
-   "losses": 8127,
-   "rounds": 17298,
-   "average": 1.5735345126604232
+   "wins": 9297,
+   "ties": 150,
+   "losses": 11695,
+   "rounds": 21142,
+   "average": 1.3263172831331
   },
   {
    "id": "minimax-m4-sweep",
-   "wins": 4399,
-   "ties": 353,
-   "losses": 12546,
-   "rounds": 17298,
-   "average": 0.7833275523181871
+   "wins": 4626,
+   "ties": 359,
+   "losses": 16157,
+   "rounds": 21142,
+   "average": 0.6733989215779018
   },
   {
    "id": "minimax-m4-silk-stone",
-   "wins": 3180,
-   "ties": 2182,
-   "losses": 11936,
-   "rounds": 17298,
-   "average": 0.6776505954445601
+   "wins": 3206,
+   "ties": 2206,
+   "losses": 15730,
+   "rounds": 21142,
+   "average": 0.5592659161857914
   },
   {
    "id": "minimax-m3-paper",
-   "wins": 473,
-   "ties": 28,
-   "losses": 16797,
-   "rounds": 17298,
-   "average": 0.08365128916637761
+   "wins": 545,
+   "ties": 32,
+   "losses": 20565,
+   "rounds": 21142,
+   "average": 0.0788477911266673
   }
  ],
  "models": [
   {
+   "author": "GPT-6.3 Astra Medium",
+   "wins": 29264,
+   "ties": 4056,
+   "losses": 5120,
+   "rounds": 38440,
+   "average": 2.389386056191467
+  },
+  {
    "author": "Claude Opus 5.6",
-   "wins": 23795,
-   "ties": 2506,
-   "losses": 4451,
-   "rounds": 30752,
-   "average": 2.4028030697190426
+   "wins": 26730,
+   "ties": 4316,
+   "losses": 7394,
+   "rounds": 38440,
+   "average": 2.1983870967741934
   },
   {
    "author": "DeepSeek V4.1 Flash 1214",
-   "wins": 16223,
-   "ties": 3276,
-   "losses": 11253,
-   "rounds": 30752,
-   "average": 1.6891584287200831
+   "wins": 17139,
+   "ties": 3430,
+   "losses": 17871,
+   "rounds": 38440,
+   "average": 1.4268210197710718
   },
   {
    "author": "GPT-6 Instant",
-   "wins": 14536,
-   "ties": 7997,
-   "losses": 8219,
-   "rounds": 30752,
-   "average": 1.6781022372528616
+   "wins": 14815,
+   "ties": 9916,
+   "losses": 13709,
+   "rounds": 38440,
+   "average": 1.414177939646202
   },
   {
    "author": "MiniMax-M3",
-   "wins": 7211,
-   "ties": 2602,
-   "losses": 20939,
-   "rounds": 30752,
-   "average": 0.7880788241415192
+   "wins": 7948,
+   "ties": 2745,
+   "losses": 27747,
+   "rounds": 38440,
+   "average": 0.6917013527575442
   },
   {
    "author": "MiniMax-M4",
-   "wins": 5657,
-   "ties": 2535,
-   "losses": 22560,
-   "rounds": 30752,
-   "average": 0.6343002081165453
+   "wins": 5910,
+   "ties": 2565,
+   "losses": 29965,
+   "rounds": 38440,
+   "average": 0.5279656607700313
   }
  ],
  "matches": [
@@ -287,6 +327,53 @@
     },
     "ties": {
      "separation": 60,
+     "starter": 1,
+     "steps": 20480
+    }
+   }
+  },
+  {
+   "a": "claude-opus-5-6-glass-sweep",
+   "b": "gpt-6-3-astra-medium-night-watch",
+   "scored": true,
+   "wins": 1034,
+   "losses": 888,
+   "ties": 0,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 403,
+     "starter": 0,
+     "steps": 6748
+    },
+    "losses": {
+     "separation": 840,
+     "starter": 1,
+     "steps": 3660
+    }
+   }
+  },
+  {
+   "a": "claude-opus-5-6-glass-sweep",
+   "b": "gpt-6-3-astra-medium-wildfire",
+   "scored": true,
+   "wins": 380,
+   "losses": 1282,
+   "ties": 260,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 794,
+     "starter": 0,
+     "steps": 17626
+    },
+    "losses": {
+     "separation": 672,
+     "starter": 1,
+     "steps": 20256
+    },
+    "ties": {
+     "separation": 42,
      "starter": 1,
      "steps": 20480
     }
@@ -482,6 +569,58 @@
   },
   {
    "a": "claude-opus-5-6-paper-lantern",
+   "b": "gpt-6-3-astra-medium-night-watch",
+   "scored": true,
+   "wins": 1029,
+   "losses": 491,
+   "ties": 402,
+   "rounds": 1922,
+   "samples": {
+    "losses": {
+     "separation": 842,
+     "starter": 1,
+     "steps": 20272
+    },
+    "wins": {
+     "separation": 82,
+     "starter": 1,
+     "steps": 20445
+    },
+    "ties": {
+     "separation": 34,
+     "starter": 0,
+     "steps": 20480
+    }
+   }
+  },
+  {
+   "a": "claude-opus-5-6-paper-lantern",
+   "b": "gpt-6-3-astra-medium-wildfire",
+   "scored": true,
+   "wins": 492,
+   "losses": 282,
+   "ties": 1148,
+   "rounds": 1922,
+   "samples": {
+    "ties": {
+     "separation": 32,
+     "starter": 0,
+     "steps": 20480
+    },
+    "wins": {
+     "separation": 666,
+     "starter": 0,
+     "steps": 20294
+    },
+    "losses": {
+     "separation": 366,
+     "starter": 1,
+     "steps": 18938
+    }
+   }
+  },
+  {
+   "a": "claude-opus-5-6-paper-lantern",
    "b": "gpt-6-instant-imp-phalanx",
    "scored": true,
    "wins": 16,
@@ -659,6 +798,58 @@
   },
   {
    "a": "deepseek-flash-classic-dwarf",
+   "b": "gpt-6-3-astra-medium-night-watch",
+   "scored": true,
+   "wins": 411,
+   "losses": 1403,
+   "ties": 108,
+   "rounds": 1922,
+   "samples": {
+    "ties": {
+     "separation": 32,
+     "starter": 0,
+     "steps": 20480
+    },
+    "wins": {
+     "separation": 349,
+     "starter": 0,
+     "steps": 772
+    },
+    "losses": {
+     "separation": 447,
+     "starter": 0,
+     "steps": 5053
+    }
+   }
+  },
+  {
+   "a": "deepseek-flash-classic-dwarf",
+   "b": "gpt-6-3-astra-medium-wildfire",
+   "scored": true,
+   "wins": 254,
+   "losses": 1637,
+   "ties": 31,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 815,
+     "starter": 1,
+     "steps": 17077
+    },
+    "losses": {
+     "separation": 122,
+     "starter": 0,
+     "steps": 17513
+    },
+    "ties": {
+     "separation": 72,
+     "starter": 1,
+     "steps": 20480
+    }
+   }
+  },
+  {
+   "a": "deepseek-flash-classic-dwarf",
    "b": "gpt-6-instant-imp-phalanx",
    "scored": true,
    "wins": 11,
@@ -795,6 +986,58 @@
      "separation": 508,
      "starter": 1,
      "steps": 774
+    }
+   }
+  },
+  {
+   "a": "deepseek-flash-moving-paper-16",
+   "b": "gpt-6-3-astra-medium-night-watch",
+   "scored": true,
+   "wins": 239,
+   "losses": 1671,
+   "ties": 12,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 122,
+     "starter": 1,
+     "steps": 9411
+    },
+    "losses": {
+     "separation": 129,
+     "starter": 0,
+     "steps": 7279
+    },
+    "ties": {
+     "separation": 43,
+     "starter": 0,
+     "steps": 20480
+    }
+   }
+  },
+  {
+   "a": "deepseek-flash-moving-paper-16",
+   "b": "gpt-6-3-astra-medium-wildfire",
+   "scored": true,
+   "wins": 12,
+   "losses": 1907,
+   "ties": 3,
+   "rounds": 1922,
+   "samples": {
+    "losses": {
+     "separation": 202,
+     "starter": 1,
+     "steps": 11828
+    },
+    "wins": {
+     "separation": 202,
+     "starter": 0,
+     "steps": 15044
+    },
+    "ties": {
+     "separation": 482,
+     "starter": 0,
+     "steps": 20480
     }
    }
   },
@@ -941,6 +1184,319 @@
      "separation": 946,
      "starter": 0,
      "steps": 2907
+    }
+   }
+  },
+  {
+   "a": "gpt-6-3-astra-medium-night-watch",
+   "b": "gpt-6-3-astra-medium-wildfire",
+   "scored": false,
+   "wins": 626,
+   "losses": 974,
+   "ties": 322,
+   "rounds": 1922,
+   "samples": {
+    "losses": {
+     "separation": 349,
+     "starter": 0,
+     "steps": 20113
+    },
+    "ties": {
+     "separation": 32,
+     "starter": 1,
+     "steps": 20480
+    },
+    "wins": {
+     "separation": 202,
+     "starter": 0,
+     "steps": 20298
+    }
+   }
+  },
+  {
+   "a": "gpt-6-3-astra-medium-night-watch",
+   "b": "gpt-6-instant-imp-phalanx",
+   "scored": true,
+   "wins": 1914,
+   "losses": 6,
+   "ties": 2,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 973,
+     "starter": 1,
+     "steps": 7041
+    },
+    "losses": {
+     "separation": 981,
+     "starter": 1,
+     "steps": 3810
+    },
+    "ties": {
+     "separation": 989,
+     "starter": 0,
+     "steps": 20480
+    }
+   }
+  },
+  {
+   "a": "gpt-6-3-astra-medium-night-watch",
+   "b": "gpt-6-instant-spiral-dwarf",
+   "scored": true,
+   "wins": 1662,
+   "losses": 260,
+   "ties": 0,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 828,
+     "starter": 0,
+     "steps": 6834
+    },
+    "losses": {
+     "separation": 991,
+     "starter": 1,
+     "steps": 482
+    }
+   }
+  },
+  {
+   "a": "gpt-6-3-astra-medium-night-watch",
+   "b": "minimax-m3-dwarf",
+   "scored": true,
+   "wins": 1403,
+   "losses": 411,
+   "ties": 108,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 577,
+     "starter": 1,
+     "steps": 5053
+    },
+    "ties": {
+     "separation": 48,
+     "starter": 0,
+     "steps": 20480
+    },
+    "losses": {
+     "separation": 623,
+     "starter": 1,
+     "steps": 772
+    }
+   }
+  },
+  {
+   "a": "gpt-6-3-astra-medium-night-watch",
+   "b": "minimax-m3-paper",
+   "scored": true,
+   "wins": 1853,
+   "losses": 68,
+   "ties": 1,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 471,
+     "starter": 0,
+     "steps": 3542
+    },
+    "ties": {
+     "separation": 955,
+     "starter": 0,
+     "steps": 20480
+    },
+    "losses": {
+     "separation": 989,
+     "starter": 0,
+     "steps": 343
+    }
+   }
+  },
+  {
+   "a": "gpt-6-3-astra-medium-night-watch",
+   "b": "minimax-m4-silk-stone",
+   "scored": true,
+   "wins": 1922,
+   "losses": 0,
+   "ties": 0,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 974,
+     "starter": 1,
+     "steps": 4521
+    }
+   }
+  },
+  {
+   "a": "gpt-6-3-astra-medium-night-watch",
+   "b": "minimax-m4-sweep",
+   "scored": true,
+   "wins": 1724,
+   "losses": 198,
+   "ties": 0,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 848,
+     "starter": 0,
+     "steps": 5812
+    },
+    "losses": {
+     "separation": 857,
+     "starter": 1,
+     "steps": 15000
+    }
+   }
+  },
+  {
+   "a": "gpt-6-3-astra-medium-wildfire",
+   "b": "gpt-6-instant-imp-phalanx",
+   "scored": true,
+   "wins": 8,
+   "losses": 0,
+   "ties": 1914,
+   "rounds": 1922,
+   "samples": {
+    "ties": {
+     "separation": 32,
+     "starter": 0,
+     "steps": 20480
+    },
+    "wins": {
+     "separation": 964,
+     "starter": 0,
+     "steps": 8122
+    }
+   }
+  },
+  {
+   "a": "gpt-6-3-astra-medium-wildfire",
+   "b": "gpt-6-instant-spiral-dwarf",
+   "scored": true,
+   "wins": 1906,
+   "losses": 13,
+   "ties": 3,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 943,
+     "starter": 0,
+     "steps": 11456
+    },
+    "losses": {
+     "separation": 620,
+     "starter": 1,
+     "steps": 9920
+    },
+    "ties": {
+     "separation": 583,
+     "starter": 1,
+     "steps": 20480
+    }
+   }
+  },
+  {
+   "a": "gpt-6-3-astra-medium-wildfire",
+   "b": "minimax-m3-dwarf",
+   "scored": true,
+   "wins": 1637,
+   "losses": 254,
+   "ties": 31,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 902,
+     "starter": 1,
+     "steps": 17513
+    },
+    "losses": {
+     "separation": 209,
+     "starter": 0,
+     "steps": 17077
+    },
+    "ties": {
+     "separation": 97,
+     "starter": 1,
+     "steps": 20480
+    }
+   }
+  },
+  {
+   "a": "gpt-6-3-astra-medium-wildfire",
+   "b": "minimax-m3-paper",
+   "scored": true,
+   "wins": 1915,
+   "losses": 4,
+   "ties": 3,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 990,
+     "starter": 0,
+     "steps": 4324
+    },
+    "losses": {
+     "separation": 84,
+     "starter": 1,
+     "steps": 1250
+    },
+    "ties": {
+     "separation": 508,
+     "starter": 0,
+     "steps": 20480
+    }
+   }
+  },
+  {
+   "a": "gpt-6-3-astra-medium-wildfire",
+   "b": "minimax-m4-silk-stone",
+   "scored": true,
+   "wins": 1872,
+   "losses": 26,
+   "ties": 24,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 674,
+     "starter": 0,
+     "steps": 15100
+    },
+    "losses": {
+     "separation": 952,
+     "starter": 1,
+     "steps": 19398
+    },
+    "ties": {
+     "separation": 95,
+     "starter": 0,
+     "steps": 20480
+    }
+   }
+  },
+  {
+   "a": "gpt-6-3-astra-medium-wildfire",
+   "b": "minimax-m4-sweep",
+   "scored": true,
+   "wins": 1887,
+   "losses": 29,
+   "ties": 6,
+   "rounds": 1922,
+   "samples": {
+    "wins": {
+     "separation": 322,
+     "starter": 1,
+     "steps": 18363
+    },
+    "losses": {
+     "separation": 647,
+     "starter": 1,
+     "steps": 14848
+    },
+    "ties": {
+     "separation": 646,
+     "starter": 0,
+     "steps": 20480
     }
    }
   },
